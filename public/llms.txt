@@ -1,0 +1,71 @@
+# MN Online Coach — llms.txt
+
+> Online fitness coaching service run by Maciej Nowicki, based in Sheffield, UK. Specialises in sustainable fat loss for working men 30-50 — daily WhatsApp accountability, habit-based approach, weekly video reviews. Boxing-trained coach with active client cap of 30. Operates globally online with Sheffield home base.
+
+## About
+
+- **Founder:** Maciej Nowicki
+- **Job title:** Online Fitness Coach (NOT a personal trainer — coaching is delivered fully online)
+- **Based:** Sheffield, South Yorkshire, United Kingdom
+- **Coaching format:** Fully online via WhatsApp daily check-ins + weekly video calls
+- **Niche:** Working men 30–50, sustainable fat loss, body recomposition, habit-based coaching
+- **Tone:** Direct, honest, structured. No motivation hype, no transformation guarantees, no shortcuts.
+- **Differentiators:** Daily WhatsApp accountability, sustainable habit approach, capped at 30 active clients, boxing-trained methodology
+
+## Services + Pricing
+
+- **[Free WhatsApp Community](https://www.mnonlinecoach.com/community):** Free group with daily prompts, training and nutrition discussion, direct access to Maciej.
+- **[28-Day Challenge](https://www.mnonlinecoach.com/coaching/28-day-challenge):** £197 one-time. Four-week cohort with personalised plan, daily check-ins, weekly review. Capped at 8 spots per cohort.
+- **[1-to-1 Online Fitness Coaching](https://www.mnonlinecoach.com/coaching/1-to-1-coaching):** From £197/month. Ongoing coaching with weekly video reviews, daily WhatsApp check-ins, fully personalised programming. 3-month minimum. Active client cap of ~30.
+
+## Pages
+
+### Commercial landing pages
+- [Online Fitness Coach UK](https://www.mnonlinecoach.com/online-fitness-coach-uk)
+- [Online Weight Loss Coach](https://www.mnonlinecoach.com/online-weight-loss-coach)
+- [Sustainable Weight Loss Coaching](https://www.mnonlinecoach.com/sustainable-weight-loss-coaching)
+- [Online Fat Loss Coach](https://www.mnonlinecoach.com/online-fat-loss-coach)
+- [Online Coach for Men](https://www.mnonlinecoach.com/online-coach-for-men)
+- [Online Fitness Coach Sheffield](https://www.mnonlinecoach.com/online-fitness-coach-sheffield)
+- City pages: [Manchester](https://www.mnonlinecoach.com/online-fitness-coach/manchester), [Leeds](https://www.mnonlinecoach.com/online-fitness-coach/leeds), [Birmingham](https://www.mnonlinecoach.com/online-fitness-coach/birmingham), [London](https://www.mnonlinecoach.com/online-fitness-coach/london)
+
+### Free Tools
+- **[TDEE Calculator](https://tdee.mnonlinecoach.com)** — Total Daily Energy Expenditure, the calorie baseline every fat-loss plan starts from
+- **[Calorie Deficit Calculator](https://www.mnonlinecoach.com/calculators/calorie-deficit)**
+- **[BMR Calculator](https://www.mnonlinecoach.com/calculators/bmr)**
+- **[Macro Calculator](https://www.mnonlinecoach.com/calculators/macro)**
+- **[Protein Calculator](https://www.mnonlinecoach.com/calculators/protein)**
+- **[Body Fat Calculator](https://www.mnonlinecoach.com/calculators/body-fat)**
+
+## Geographic Coverage
+
+- **Home base:** Sheffield, South Yorkshire, United Kingdom
+- **Online delivery:** UK-wide (Manchester, Leeds, Birmingham, London notable client clusters)
+- **International:** Where capacity allows; async check-ins + scheduled video calls handle time-zone differences
+
+## Common Questions
+
+- **What's the difference between an online fitness coach and a personal trainer?** A personal trainer delivers in-person sessions, typically 1 hour, once or twice a week. An online fitness coach delivers structure plus daily accountability remotely. For body composition and habit goals, daily contact beats one in-person hour weekly. Different jobs.
+- **What's the difference between the 28-Day Challenge and 1-to-1 Coaching?** The 28-Day Challenge is a one-off four-week cohort programme — same approach for every client in the cohort, fully personalised calories and macros, daily check-ins. 1-to-1 Coaching is ongoing, fully personalised from day one, with weekly video review calls.
+- **How much does online fitness coaching cost in the UK?** UK online fitness coaches typically charge £150–£260/month. My pricing: free community, £197 one-time for the 28-Day Challenge, 1-to-1 from £197/month.
+- **Can you guarantee results?** No. No reputable coach can. Results vary based on adherence, genetics, and starting point. Maciej sells the structure, not the outcome.
+- **Is online fitness coaching as good as in-person?** For body composition goals, often better. Daily accountability via daily WhatsApp check-ins beats one hour a week with a PT.
+
+## Coaching Approach
+
+- Discipline over motivation
+- Daily WhatsApp check-ins are non-negotiable
+- Sustainable habits, not crash diets
+- Moderate calorie deficits (15–25% below TDEE)
+- High protein (1g per lb body-weight)
+- Resistance training 3–4 times per week
+- Programmes are rebuilt every 4–6 weeks based on data
+- Strict cap on active clients (~30) to keep daily attention real
+- No supplements, no shortcuts, no guarantees — structure plus accountability
+
+## Contact
+
+- **Website:** https://www.mnonlinecoach.com
+- **Email:** hello@mnonlinecoach.com
+- **Booking:** https://tidycal.com/maciejnawrocki/free-consultation
+- **TDEE Calculator subdomain:** https://tdee.mnonlinecoach.com

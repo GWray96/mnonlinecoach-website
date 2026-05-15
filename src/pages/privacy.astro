@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/site';
+---
+<BaseLayout title="Privacy Policy" description="How MN Online Coach handles your data." noindex>
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h1>Privacy Policy</h1>
+      <p>Last updated: May 2026.</p>
+      <h2>What we collect</h2>
+      <p>When you submit a form on this site — contact, newsletter, resource download, community join, or calculator — we collect: name, email, optional phone number, optional goal selection, and any message you write. We also store the timestamp of submission.</p>
+      <h2>Why we collect it</h2>
+      <p>To respond to your message, deliver the resource you requested, or add you to the WhatsApp community. We may follow up with relevant emails about MN Online Coach services, but only if you've expressed interest.</p>
+      <h2>How we store it</h2>
+      <p>Form submissions are sent to GoHighLevel (our CRM) over HTTPS. Data is retained for as long as you remain a subscriber. To remove your data, email {SITE.contact.email}.</p>
+      <h2>Sharing</h2>
+      <p>We never sell or share your data with third parties for marketing.</p>
+      <h2>Cookies</h2>
+      <p>This site uses no third-party tracking cookies. Analytics are privacy-friendly (no personal identifiers).</p>
+      <h2>Contact</h2>
+      <p>Questions about your data: email {SITE.contact.email}.</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  as?: string;
+  href?: string;
+  class?: string;
+  hoverable?: boolean;
+}
+const { as: Tag = 'div', href, class: className = '', hoverable = false } = Astro.props;
+
+const base = 'bg-brand-card border border-brand-border rounded-lg p-6 transition-all duration-150';
+const hover = hoverable ? 'hover:border-brand-orange hover:bg-brand-elevated cursor-pointer' : '';
+const classes = `${base} ${hover} ${className}`;
+---
+{href ? (
+  <a href={href} class={classes}>
+    <slot />
+  </a>
+) : (
+  <Tag class={classes}>
+    <slot />
+  </Tag>
+)}

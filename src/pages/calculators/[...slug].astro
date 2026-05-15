@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+
+export async function getStaticPaths() {
+  const calcs = await getCollection('calculators');
+  return calcs.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+<CalculatorLayout entry={entry} />

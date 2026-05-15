@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import CaseStudyCard from '@/components/case-studies/CaseStudyCard.astro';
+import { getCollection } from 'astro:content';
+import { breadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const items = (await getCollection('caseStudies', ({ data }) => !data.draft && data.permissionConfirmed))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Case Studies', url: `${SITE.url}/case-studies` },
+  ]),
+];
+---
+<BaseLayout
+  title="Client Case Studies — Real Transformations from Working Men"
+  description="Real before-and-after case studies from MN Online Coach. Working men, real schedules, sustainable results — with the full story of what worked, what was hard, and what stuck."
+  schemas={schemas}
+  keywords={['fitness coaching case study', 'online fitness coach results', 'body transformation case study', 'weight loss case study uk', 'coaching success stories']}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Case Studies', url: '/case-studies' }]} class="mb-8" />
+      <SectionLabel>Real clients · Real numbers</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Working men.<br /><span class="text-brand-orange">Real change.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-3xl leading-relaxed">
+        Full case studies from clients who finished what they started. The before-and-after photos, the actual numbers, the honest stuff about what was hard — not just the shiny end result.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {items.map((entry) => <CaseStudyCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="multi" />
+</BaseLayout>

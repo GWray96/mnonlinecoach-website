@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/site';
+---
+<BaseLayout title="Terms of Service" description="Terms of using MN Online Coach." noindex>
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h1>Terms</h1>
+      <p>Last updated: May 2026.</p>
+      <h2>What this site is</h2>
+      <p>{SITE.name} is an online coaching service run by Maciej Nowicki, based in Sheffield, United Kingdom.</p>
+      <h2>Coaching agreement</h2>
+      <p>By purchasing the 28-Day Challenge or 1-to-1 Coaching, you agree to follow the personalised plan provided. Programmes are non-transferable. The 28-Day Challenge is a one-time purchase; 1-to-1 Coaching is monthly with a 3-month minimum commitment.</p>
+      <h2>Health disclaimer</h2>
+      <p>The content on this site, including calculators, blog posts, and resources, is for general informational purposes. It is not medical advice. Consult your GP before starting a new training or nutrition plan, especially if you have a pre-existing medical condition.</p>
+      <h2>Refunds</h2>
+      <p>28-Day Challenge: full refund available if you've completed every daily check-in, followed the plan, and seen no progress in 28 days. 1-to-1 Coaching: pro-rata refund of unused months on request.</p>
+      <h2>Intellectual property</h2>
+      <p>All content on this site (text, graphics, programmes) is © {SITE.name}. Personal use only. Do not redistribute.</p>
+      <h2>Contact</h2>
+      <p>{SITE.contact.email}</p>
+    </div>
+  </section>
+</BaseLayout>

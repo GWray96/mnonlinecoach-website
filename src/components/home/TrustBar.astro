@@ -1,0 +1,21 @@
+---
+import { Icon } from 'astro-icon/components';
+const items = [
+  { icon: 'lucide:calendar-clock', label: '2+ Years' },
+  { icon: 'lucide:users', label: '25 Active Clients' },
+  { icon: 'lucide:flame', label: 'Boxing Discipline' },
+  { icon: 'lucide:map-pin', label: 'Sheffield · Global' },
+];
+---
+<section class="bg-brand-dark border-y border-brand-border">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-6">
+    <ul class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8">
+      {items.map((item) => (
+        <li class="flex items-center justify-center gap-2.5 text-brand-mid">
+          <Icon name={item.icon} class="w-5 h-5 text-brand-orange flex-shrink-0" />
+          <span class="font-condensed text-sm sm:text-base uppercase tracking-widest">{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

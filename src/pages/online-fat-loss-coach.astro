@@ -1,0 +1,111 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import { breadcrumbSchema, faqPageSchema, serviceSchema, personSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const faq = [
+  { q: 'What does an online fat loss coach do?', a: 'Builds your calorie + macro plan, programmes your training, watches you execute it via daily WhatsApp accountability, and adjusts the plan every 4–6 weeks based on what your body shows. The coach is the system — not just the information.' },
+  { q: 'How much fat can I lose with an online fat loss coach?', a: '0.5–1kg per week sustainably for most adults. Faster than that burns muscle and rebounds. Most clients lose 4–8kg in the 28-Day Challenge; 10–20kg+ over a 12-week coaching block.' },
+  { q: 'Do I have to do cardio?', a: 'Some, not loads. Two 20-minute structured sessions a week plus 8,000+ daily steps is plenty for most fat loss. The main lever is the calorie deficit, not cardio volume.' },
+  { q: 'How is this different from a fat loss app?', a: 'An app gives you a number. A coach gives you accountability + plan adjustments + someone watching when you would otherwise drift. The information part is solved by apps; the execution part needs a human.' },
+  { q: 'How much does an online fat loss coach cost?', a: 'My pricing: free WhatsApp community, £197 one-off for the 28-Day Challenge, 1-to-1 coaching from £197/month. UK online fat loss coaches typically charge £150–£260/month.' },
+];
+
+const schemas = [
+  serviceSchema({
+    name: 'Online Fat Loss Coaching',
+    description: 'Online fat loss coach for UK men. Daily WhatsApp accountability, sustainable habit-based approach, weekly programme reviews. Capped at 30 active clients.',
+    url: `${SITE.url}/online-fat-loss-coach`,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+  }),
+  personSchema(),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Fat Loss Coach', url: `${SITE.url}/online-fat-loss-coach` },
+  ]),
+];
+---
+<BaseLayout
+  title="Online Fat Loss Coach — Daily Accountability + Sustainable Habits | UK"
+  description="Online fat loss coach for working men. Daily WhatsApp accountability, moderate deficits, sustainable habits. Capped at 30 active clients. From £197."
+  schemas={schemas}
+  keywords={['online fat loss coach', 'fat loss coach', 'fat loss coach uk', 'fat loss coaching', 'online fat loss coaching']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Online Fat Loss Coach', url: '/online-fat-loss-coach' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>UK · Online · Daily WhatsApp</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Online fat loss coach<br /><span class="text-brand-orange">that actually works.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            For working men who keep starting and stopping. Daily WhatsApp accountability, moderate deficits, sustainable habits — capped at 30 active clients.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href={SITE.contact.booking} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors">
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a href="/coaching/28-day-challenge" class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors">
+              See the 28-Day Challenge
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard pitch="Online fat loss coach. Daily WhatsApp accountability, moderate deficits, sustainable habits. Capped at 30 active clients." />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>What an online fat loss coach actually does</h2>
+      <p>Three jobs:</p>
+      <ol>
+        <li><strong>Build the plan.</strong> Calorie target, macro split, training programme. Built from your <a href="/calculators/tdee">accurate TDEE</a> + your goal + your real schedule.</li>
+        <li><strong>Watch the execution.</strong> Daily WhatsApp check-ins. Same-day response. Adjustments when you drift. Encouragement when you don't.</li>
+        <li><strong>Adjust the plan.</strong> Every 4–6 weeks, the programme + nutrition gets rebuilt based on what your data shows. Lifts going up means a different stimulus. Scale stalling means a different deficit.</li>
+      </ol>
+
+      <h2>The fat loss principles I coach</h2>
+      <ul>
+        <li><strong>Moderate calorie deficit</strong> — 15–25% below your TDEE. Big enough to see weekly change, small enough to preserve muscle.</li>
+        <li><strong>High protein</strong> — 1g per pound of body-weight, daily. Preserves muscle in a deficit. Use the <a href="/calculators/protein">Protein Calculator</a> for your specific number.</li>
+        <li><strong>Resistance training 3–4x/week</strong> — preserves the lean mass that makes you look "leaner" rather than "smaller".</li>
+        <li><strong>Walking 8,000+ steps daily</strong> — the cheap, sustainable cardio lever.</li>
+        <li><strong>Sleep 7+ hours</strong> — the underrated fat loss multiplier.</li>
+        <li><strong>Daily check-ins</strong> — the system that makes you actually do all of the above.</li>
+      </ul>
+
+      <h2>How to start</h2>
+      <ul>
+        <li><a href="/community">Free WhatsApp community</a></li>
+        <li><a href="/coaching/28-day-challenge">28-Day Challenge — £197 one-time</a></li>
+        <li><a href="/coaching/1-to-1-coaching">1-to-1 Coaching — from £197/month</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <FAQ items={faq} title="Online fat loss coaching — common questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>

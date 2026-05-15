@@ -1,0 +1,106 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+<form data-community-form class={`space-y-4 ${className}`} novalidate>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <input
+      name="name"
+      type="text"
+      required
+      autocomplete="name"
+      placeholder="First name"
+      class="bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 focus:outline-none focus:border-brand-orange transition-colors"
+    />
+    <input
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      placeholder="Email"
+      class="bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 focus:outline-none focus:border-brand-orange transition-colors"
+    />
+  </div>
+  <select
+    name="goal"
+    class="w-full bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 focus:outline-none focus:border-brand-orange transition-colors"
+  >
+    <option value="">Main goal (so I can point you in the right direction)</option>
+    <option value="fat-loss">Fat loss</option>
+    <option value="muscle">Build muscle</option>
+    <option value="recomp">Recomp</option>
+    <option value="consistency">Get consistent</option>
+  </select>
+
+  <button
+    type="submit"
+    class="w-full bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg border border-brand-orange hover:bg-brand-orange-dim transition-colors"
+  >
+    Join the WhatsApp Community
+  </button>
+
+  <p data-status class="text-sm font-condensed uppercase tracking-wider hidden"></p>
+  <p class="text-xs text-brand-mid">No spam. Leave anytime. The link will appear right here after you submit.</p>
+</form>
+
+<div data-invite class="hidden mt-6 bg-brand-card border border-brand-orange rounded-lg p-6 text-center">
+  <p class="text-xs font-condensed uppercase tracking-[0.25em] text-brand-orange mb-2">You're in</p>
+  <p class="text-brand-white text-lg mb-4">Tap the button below to open WhatsApp and join the group.</p>
+  <a
+    data-invite-link
+    href="#"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-block bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+  >
+    Open WhatsApp Group →
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-community-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-status]');
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      const parent = form.parentElement;
+      const invite = parent?.querySelector<HTMLElement>('[data-invite]');
+      const inviteLink = parent?.querySelector<HTMLAnchorElement>('[data-invite-link]');
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.textContent = 'Adding you to the group…';
+        status.classList.remove('hidden', 'text-brand-orange', 'text-brand-success');
+        status.classList.add('text-brand-mid');
+      }
+      try {
+        const res = await fetch('/api/community-join', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const j = await res.json();
+        if (j.ok && j.inviteUrl && invite && inviteLink) {
+          form.classList.add('hidden');
+          invite.classList.remove('hidden');
+          inviteLink.href = j.inviteUrl;
+        } else {
+          if (status) {
+            status.textContent = j.error || 'Something went wrong.';
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-orange');
+          }
+          if (btn) btn.disabled = false;
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'Network error. Try again.';
+          status.classList.remove('text-brand-mid');
+          status.classList.add('text-brand-orange');
+        }
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+</script>

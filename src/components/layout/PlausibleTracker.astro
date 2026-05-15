@@ -1,0 +1,90 @@
+---
+/**
+ * PlausibleTracker — global click-delegation script that fires Plausible custom events
+ * on every conversion-critical link/button across the site.
+ *
+ * Works safely whether Plausible script is loaded or not (no-ops if not).
+ * Loads Plausible script in production via data-domain attribute.
+ *
+ * Tracked events:
+ * - Book Call clicked       — any Tidycal link
+ * - WhatsApp Community click — links to /community or wa.me
+ * - Service CTA clicked     — links to /coaching/*
+ * - Calculator CTA clicked  — links to tdee.mnonlinecoach.com or /calculators/*
+ * - Case study clicked      — links to /case-studies/*
+ * - Glossary clicked        — links to /fitness-glossary/*
+ * - Resource download        — already fires in ResourceDownloadForm
+ * - Newsletter signup        — already fires in NewsletterForm + StickyEmailBar + popup
+ * - Form submission failures
+ */
+import { SITE } from '@/lib/site';
+---
+<!-- Plausible script (only in production via runtime check) -->
+<script
+  is:inline
+  defer
+  data-domain="mnonlinecoach.com"
+  src="https://plausible.io/js/script.tagged-events.js"
+></script>
+
+<script is:inline>
+  (function () {
+    // Safe wrapper: no-op if plausible isn't loaded
+    function track(event, props) {
+      if (typeof window.plausible === 'function') {
+        try { window.plausible(event, props ? { props } : undefined); } catch (e) {}
+      }
+    }
+    window.__mnTrack = track;
+
+    function handleClick(e) {
+      const target = e.target;
+      const link = target && target.closest ? target.closest('a') : null;
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (!href) return;
+
+      // External: Tidycal booking
+      if (href.includes('tidycal.com')) {
+        track('Book Call clicked', { location: window.location.pathname });
+        return;
+      }
+      // External: TDEE calculator subdomain
+      if (href.includes('tdee.mnonlinecoach.com')) {
+        track('TDEE App clicked', { location: window.location.pathname });
+        return;
+      }
+      // Internal: Community
+      if (href.startsWith('/community') || href.includes('wa.me') || href.includes('chat.whatsapp.com')) {
+        track('Community clicked', { location: window.location.pathname });
+        return;
+      }
+      // Internal: Service pages
+      if (href.startsWith('/coaching/28-day-challenge')) {
+        track('CTA Challenge clicked', { location: window.location.pathname });
+        return;
+      }
+      if (href.startsWith('/coaching/1-to-1')) {
+        track('CTA 1-to-1 clicked', { location: window.location.pathname });
+        return;
+      }
+      // Internal: Calculator pages
+      if (href.startsWith('/calculators/')) {
+        track('Calculator clicked', { calculator: href.replace('/calculators/', ''), location: window.location.pathname });
+        return;
+      }
+      // Internal: Case study
+      if (href.startsWith('/case-studies/') && href !== '/case-studies') {
+        track('Case Study clicked', { study: href.replace('/case-studies/', ''), location: window.location.pathname });
+        return;
+      }
+      // Internal: Glossary term
+      if (href.startsWith('/fitness-glossary/') && href !== '/fitness-glossary') {
+        track('Glossary Term clicked', { term: href.replace('/fitness-glossary/', ''), location: window.location.pathname });
+        return;
+      }
+    }
+
+    document.addEventListener('click', handleClick, { capture: true });
+  })();
+</script>

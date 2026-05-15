@@ -1,0 +1,79 @@
+{
+  "redirects": [
+    {
+      "source": "/personal-trainer-sheffield",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/online-personal-trainer",
+      "destination": "/online-fitness-coach-uk",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/hillsborough",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/crookes",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/ecclesall",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/nether-edge",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/walkley",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/broomhill",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/personal-trainer/:suburb*",
+      "destination": "/online-fitness-coach-sheffield",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching/manchester",
+      "destination": "/online-fitness-coach/manchester",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching/leeds",
+      "destination": "/online-fitness-coach/leeds",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching/birmingham",
+      "destination": "/online-fitness-coach/birmingham",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching/london",
+      "destination": "/online-fitness-coach/london",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching/:city*",
+      "destination": "/online-fitness-coach/:city*",
+      "permanent": true
+    },
+    {
+      "source": "/online-coaching",
+      "destination": "/online-fitness-coach-uk",
+      "permanent": true
+    }
+  ]
+}

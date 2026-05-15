@@ -1,0 +1,119 @@
+---
+interface Props {
+  source?: string;
+  cta?: string;
+  placeholder?: string;
+  class?: string;
+  compact?: boolean;
+}
+const {
+  source = 'newsletter-inline',
+  cta = 'Get the playbook',
+  placeholder = 'Your email',
+  class: className = '',
+  compact = false,
+} = Astro.props;
+const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
+---
+<form
+  data-newsletter-form
+  data-source={source}
+  class={`${compact ? 'flex flex-col sm:flex-row gap-2' : 'flex flex-col sm:flex-row gap-3'} ${className}`}
+  novalidate
+>
+  <label class="sr-only" for={`${id}-email`}>Email</label>
+  <input
+    id={`${id}-email`}
+    name="email"
+    type="email"
+    required
+    placeholder={placeholder}
+    autocomplete="email"
+    class="flex-1 bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 placeholder:text-brand-muted focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange rounded transition-all"
+    data-nl-input
+  />
+  <button
+    type="submit"
+    class="bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 border border-brand-orange hover:bg-brand-orange-dim active:scale-[0.98] transition-all whitespace-nowrap rounded inline-flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+    data-nl-button
+  >
+    <span data-nl-cta>{cta}</span>
+    <svg data-nl-spinner class="hidden animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
+      <path d="M22 12a10 10 0 0 1-10 10"></path>
+    </svg>
+    <svg data-nl-tick class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  </button>
+  <p data-status class="sm:basis-full text-sm font-condensed uppercase tracking-wider hidden"></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-newsletter-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-status]');
+      const btn = form.querySelector<HTMLButtonElement>('[data-nl-button]');
+      const ctaText = form.querySelector<HTMLElement>('[data-nl-cta]');
+      const spinner = form.querySelector<HTMLElement>('[data-nl-spinner]');
+      const tick = form.querySelector<HTMLElement>('[data-nl-tick]');
+      const input = form.querySelector<HTMLInputElement>('[data-nl-input]');
+      const fd = new FormData(form);
+      fd.append('source', form.dataset.source || 'newsletter');
+
+      // Loading state
+      if (btn) btn.disabled = true;
+      if (ctaText) ctaText.textContent = 'Sending';
+      spinner?.classList.remove('hidden');
+      tick?.classList.add('hidden');
+      if (status) {
+        status.textContent = '';
+        status.classList.add('hidden');
+      }
+
+      try {
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(fd)),
+        });
+        const j = await res.json();
+        if (j.ok) {
+          form.reset();
+          spinner?.classList.add('hidden');
+          tick?.classList.remove('hidden');
+          if (ctaText) ctaText.textContent = 'Subscribed';
+          if (input) input.disabled = true;
+          if (status) {
+            status.textContent = "You're in. Check your inbox.";
+            status.classList.remove('hidden', 'text-brand-orange', 'text-brand-mid');
+            status.classList.add('text-brand-success');
+          }
+          // Fire custom event for Plausible (if installed)
+          if (typeof (window as unknown as { plausible?: (event: string, opts?: Record<string, unknown>) => void }).plausible === 'function') {
+            (window as unknown as { plausible: (event: string, opts?: Record<string, unknown>) => void }).plausible('Newsletter signup', { props: { source: form.dataset.source || 'unknown' } });
+          }
+        } else {
+          spinner?.classList.add('hidden');
+          if (ctaText) ctaText.textContent = 'Try again';
+          if (btn) btn.disabled = false;
+          if (status) {
+            status.textContent = j.error || 'Something went wrong.';
+            status.classList.remove('hidden', 'text-brand-mid', 'text-brand-success');
+            status.classList.add('text-brand-orange');
+          }
+        }
+      } catch {
+        spinner?.classList.add('hidden');
+        if (ctaText) ctaText.textContent = 'Try again';
+        if (btn) btn.disabled = false;
+        if (status) {
+          status.textContent = 'Network error. Try again.';
+          status.classList.remove('hidden', 'text-brand-mid', 'text-brand-success');
+          status.classList.add('text-brand-orange');
+        }
+      }
+    });
+  });
+</script>

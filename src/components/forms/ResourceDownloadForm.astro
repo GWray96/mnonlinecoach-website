@@ -1,0 +1,107 @@
+---
+interface Props {
+  resourceSlug: string;
+  resourceTitle: string;
+  pdfPath?: string;
+  cta?: string;
+  class?: string;
+}
+const { resourceSlug, resourceTitle, pdfPath, cta = 'Send me the guide', class: className = '' } = Astro.props;
+---
+<form
+  data-resource-form
+  data-slug={resourceSlug}
+  data-title={resourceTitle}
+  data-pdf={pdfPath}
+  class={`space-y-3 ${className}`}
+  novalidate
+>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <input
+      name="name"
+      type="text"
+      autocomplete="name"
+      placeholder="First name"
+      class="bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 focus:outline-none focus:border-brand-orange transition-colors"
+    />
+    <input
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      placeholder="Email"
+      class="bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 focus:outline-none focus:border-brand-orange transition-colors"
+    />
+  </div>
+  <button
+    type="submit"
+    class="w-full bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 border border-brand-orange hover:bg-brand-orange-dim transition-colors"
+  >
+    {cta}
+  </button>
+  <p data-status class="text-sm font-condensed uppercase tracking-wider hidden"></p>
+  <p class="text-xs text-brand-mid">No spam. Your PDF download link appears right here after submission.</p>
+</form>
+
+<div data-download class="hidden mt-4 bg-brand-card border border-brand-orange rounded-lg p-5 text-center">
+  <p class="text-xs font-condensed uppercase tracking-[0.25em] text-brand-orange mb-2">Ready</p>
+  <a
+    data-download-link
+    href="#"
+    class="inline-block bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 hover:bg-brand-orange-dim transition-colors"
+    download
+  >
+    Download PDF →
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-resource-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-status]');
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      const parent = form.parentElement;
+      const dl = parent?.querySelector<HTMLElement>('[data-download]');
+      const dlLink = parent?.querySelector<HTMLAnchorElement>('[data-download-link]');
+      const slug = form.dataset.slug || '';
+      const title = form.dataset.title || '';
+      const pdf = form.dataset.pdf || '';
+      const fd = new FormData(form);
+      const body = { ...Object.fromEntries(fd), resourceSlug: slug, resourceTitle: title, pdfPath: pdf };
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.textContent = 'Sending…';
+        status.classList.remove('hidden', 'text-brand-orange', 'text-brand-success');
+        status.classList.add('text-brand-mid');
+      }
+      try {
+        const res = await fetch('/api/resource-download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const j = await res.json();
+        if (j.ok && dl && dlLink) {
+          form.classList.add('hidden');
+          dl.classList.remove('hidden');
+          dlLink.href = j.downloadUrl;
+        } else {
+          if (status) {
+            status.textContent = j.error || 'Something went wrong.';
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-orange');
+          }
+          if (btn) btn.disabled = false;
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'Network error. Try again.';
+          status.classList.remove('text-brand-mid');
+          status.classList.add('text-brand-orange');
+        }
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+</script>

@@ -1,0 +1,92 @@
+---
+import '@/styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import SEO from '@/components/seo/SEO.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Announcement from '@/components/layout/Announcement.astro';
+import StickyEmailBar from '@/components/forms/StickyEmailBar.astro';
+import EmailCapturePopup from '@/components/forms/EmailCapturePopup.astro';
+import PlausibleTracker from '@/components/layout/PlausibleTracker.astro';
+import { organizationSchema, websiteSchema } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
+  noindex?: boolean;
+  keywords?: string[];
+  schemas?: Record<string, unknown>[];
+  hideAnnouncement?: boolean;
+  hideCapture?: boolean; // disable sticky bar + popup (e.g. on contact / 404)
+}
+
+const {
+  title,
+  description,
+  canonical,
+  image,
+  imageAlt,
+  type,
+  publishedTime,
+  modifiedTime,
+  author,
+  noindex,
+  keywords,
+  schemas = [],
+  hideAnnouncement = false,
+  hideCapture = false,
+} = Astro.props;
+
+const globalSchemas = [organizationSchema(), websiteSchema()];
+const allSchemas = [...globalSchemas, ...schemas];
+---
+<!doctype html>
+<html lang="en-GB" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <SEO
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      author={author}
+      noindex={noindex}
+      keywords={keywords}
+    />
+    <JsonLd schema={allSchemas} />
+    <PlausibleTracker />
+    <ClientRouter />
+  </head>
+  <body class="grain-overlay bg-brand-black text-brand-white antialiased">
+    {!hideAnnouncement && <Announcement />}
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {!hideCapture && !noindex && (
+      <>
+        <StickyEmailBar />
+        <EmailCapturePopup />
+      </>
+    )}
+  </body>
+</html>

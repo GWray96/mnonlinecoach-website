@@ -1,0 +1,88 @@
+---
+/**
+ * Structured fact block designed to be parsed by Google AI Overviews + Perplexity + ChatGPT search.
+ *
+ * Renders a visible, scannable summary of: who the coach is, what's offered, the format, the price.
+ * The pattern matches what AI Overviews extract from competitor pages (Body by Hannah, Sarah Louise,
+ * SimonGpt etc. on UK SERPs as of May 2026).
+ *
+ * Use on every commercial landing page (home, /coaching/*, /online-fitness-coach-*, etc.)
+ */
+import { Icon } from 'astro-icon/components';
+import { SITE } from '@/lib/site';
+
+interface Props {
+  coachName?: string;
+  pitch?: string;
+  format?: string;
+  priceFrom?: string;
+  priceNote?: string;
+  basedIn?: string;
+  capacityNote?: string;
+  primaryCta?: { label: string; href: string; external?: boolean };
+  class?: string;
+}
+
+const {
+  coachName = SITE.founder.name,
+  pitch = SITE.positioning.usp,
+  format = SITE.positioning.format,
+  priceFrom = SITE.positioning.pricing.challenge.label,
+  priceNote = '£197 one-time for the 28-Day Challenge · 1-to-1 from £197/month',
+  basedIn = `${SITE.location.city}, ${SITE.location.country}`,
+  capacityNote = 'Active client cap: 30',
+  primaryCta = { label: 'Book a free call', href: SITE.contact.booking, external: true },
+  class: className = '',
+} = Astro.props;
+---
+<aside
+  class={`bg-brand-card border border-brand-orange/40 rounded-lg p-5 sm:p-6 ${className}`}
+  aria-label="Coach overview"
+>
+  <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-3">
+    At a glance
+  </p>
+  <p class="font-heading text-2xl sm:text-3xl text-brand-white leading-tight">{coachName}</p>
+  <p class="mt-2 text-brand-mid leading-relaxed">{pitch}</p>
+
+  <dl class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+    <div class="flex items-start gap-2">
+      <Icon name="lucide:wallet" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+      <div>
+        <dt class="font-condensed text-xs uppercase tracking-wider text-brand-orange">Price</dt>
+        <dd class="text-brand-white">{priceFrom}</dd>
+        {priceNote && <dd class="text-xs text-brand-mid mt-0.5">{priceNote}</dd>}
+      </div>
+    </div>
+    <div class="flex items-start gap-2">
+      <Icon name="lucide:wifi" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+      <div>
+        <dt class="font-condensed text-xs uppercase tracking-wider text-brand-orange">Format</dt>
+        <dd class="text-brand-white">{format}</dd>
+      </div>
+    </div>
+    <div class="flex items-start gap-2">
+      <Icon name="lucide:map-pin" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+      <div>
+        <dt class="font-condensed text-xs uppercase tracking-wider text-brand-orange">Based</dt>
+        <dd class="text-brand-white">{basedIn}</dd>
+      </div>
+    </div>
+    <div class="flex items-start gap-2">
+      <Icon name="lucide:users" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+      <div>
+        <dt class="font-condensed text-xs uppercase tracking-wider text-brand-orange">Capacity</dt>
+        <dd class="text-brand-white">{capacityNote}</dd>
+      </div>
+    </div>
+  </dl>
+
+  <a
+    href={primaryCta.href}
+    target={primaryCta.external ? '_blank' : undefined}
+    rel={primaryCta.external ? 'noopener noreferrer' : undefined}
+    class="mt-5 inline-flex items-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-5 py-2.5 text-sm hover:bg-brand-orange-dim transition-colors"
+  >
+    {primaryCta.label} <Icon name="lucide:arrow-right" class="w-4 h-4" />
+  </a>
+</aside>

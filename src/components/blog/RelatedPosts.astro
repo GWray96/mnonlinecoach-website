@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+---
+{posts.length > 0 && (
+  <section class="py-16 sm:py-20 bg-brand-dark border-y border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <SectionLabel>Related reading</SectionLabel>
+      <Heading as="h2" size="md" class="mt-3 mb-8">Carry on the thread</Heading>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {posts.slice(0, 3).map((p) => <PostCard post={p} />)}
+      </div>
+    </div>
+  </section>
+)}

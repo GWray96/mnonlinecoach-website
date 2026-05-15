@@ -1,0 +1,69 @@
+---
+import { Icon } from 'astro-icon/components';
+import { SITE } from '@/lib/site';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+
+interface Props {
+  title: string;
+  city: string;
+  serviceFocus: string;
+  isOnline?: boolean;
+  postcodes?: string[];
+}
+const { title, city, serviceFocus, isOnline = false, postcodes = [] } = Astro.props;
+---
+<section class="relative border-b border-brand-border">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-3">
+        <SectionLabel>
+          <Icon name="lucide:map-pin" class="inline w-3.5 h-3.5 -mt-0.5 mr-1" />
+          {isOnline ? 'Online fitness coach · Anywhere in' : 'Online fitness coach ·'} {city}
+        </SectionLabel>
+        <h1 class="mt-5 font-heading uppercase text-brand-white text-4xl sm:text-5xl md:text-6xl leading-[1.02] tracking-tight">
+          {title}
+        </h1>
+        <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">{serviceFocus}</p>
+
+        {postcodes.length > 0 && (
+          <p class="mt-5 text-sm text-brand-muted">
+            <span class="font-condensed uppercase tracking-widest text-brand-orange">Postcodes covered:</span>
+            {' '}{postcodes.join(', ')}
+          </p>
+        )}
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+          <a
+            href={SITE.contact.booking}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+          >
+            Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+          </a>
+          <a
+            href="/coaching/28-day-challenge"
+            class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+          >
+            See the 28-Day Challenge
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <div class="bg-brand-card border border-brand-border rounded-lg p-6">
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Why work with Maciej</p>
+          <ul class="mt-4 space-y-3">
+            {['Boxing-trained no-BS approach', 'Daily accountability built-in', '25+ active clients · 2+ years coaching', isOnline ? 'Online delivery · works any timezone' : `Based in ${SITE.location.city}`].map((b) => (
+              <li class="flex items-start gap-2.5 text-sm text-brand-white">
+                <Icon name="lucide:check" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

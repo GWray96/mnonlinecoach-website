@@ -1,0 +1,87 @@
+---
+import { Icon } from 'astro-icon/components';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import { SITE } from '@/lib/site';
+---
+<section class="relative overflow-hidden border-b border-brand-border">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-16 sm:pb-24">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="animate-fade-in-up">
+        <SectionLabel>Online fitness coach · Sheffield-based</SectionLabel>
+        <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight">
+          Stop drifting.<br />
+          <span class="text-brand-orange">Start working.</span>
+        </h1>
+        <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-xl leading-relaxed">
+          Online fitness coach for working men who keep starting and stopping. Sustainable fat loss, daily WhatsApp accountability, real habits — capped at 30 active clients.
+        </p>
+
+        <ul class="mt-6 space-y-2 max-w-xl">
+          <li class="flex items-start gap-2.5 text-brand-white">
+            <Icon name="lucide:check-circle-2" class="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" />
+            <span>Daily WhatsApp check-ins (not a forum — direct line to me)</span>
+          </li>
+          <li class="flex items-start gap-2.5 text-brand-white">
+            <Icon name="lucide:check-circle-2" class="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" />
+            <span>Sustainable habits over crash diets — built to last past month three</span>
+          </li>
+          <li class="flex items-start gap-2.5 text-brand-white">
+            <Icon name="lucide:check-circle-2" class="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" />
+            <span>Boxing-trained coach — discipline over motivation</span>
+          </li>
+        </ul>
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+          <a
+            href={SITE.contact.booking}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg hover:bg-brand-orange-dim transition-colors"
+          >
+            Book a Free Call
+            <Icon name="lucide:arrow-right" class="w-5 h-5" />
+          </a>
+          <a
+            href="/coaching/28-day-challenge"
+            class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+          >
+            See the 28-Day Challenge
+          </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-3 gap-4 max-w-md">
+          <div>
+            <p class="font-heading text-3xl sm:text-4xl text-brand-orange">2+</p>
+            <p class="text-xs font-condensed uppercase tracking-wider text-brand-mid">Years coaching</p>
+          </div>
+          <div>
+            <p class="font-heading text-3xl sm:text-4xl text-brand-orange">25</p>
+            <p class="text-xs font-condensed uppercase tracking-wider text-brand-mid">Active clients</p>
+          </div>
+          <div>
+            <p class="font-heading text-3xl sm:text-4xl text-brand-orange">30</p>
+            <p class="text-xs font-condensed uppercase tracking-wider text-brand-mid">Client cap</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative aspect-[3/4] max-w-md mx-auto lg:max-w-none w-full">
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-orange/10 via-transparent to-transparent rounded-lg -z-10"></div>
+        <img
+          src="/maciej-hero.jpg"
+          alt="Maciej Nowicki, online fitness coach"
+          class="w-full h-full object-cover rounded-lg border border-brand-border"
+          width="600"
+          height="800"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class="absolute bottom-5 left-5 right-5 bg-brand-black/85 backdrop-blur-md border border-brand-border rounded-lg p-4">
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Online Fitness Coach</p>
+          <p class="font-heading text-2xl text-brand-white mt-1">Maciej Nowicki</p>
+          <p class="text-xs text-brand-mid mt-1">Boxing-trained · {SITE.location.city}, UK</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

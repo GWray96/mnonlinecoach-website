@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours */
+  --color-brand-orange: #F5500A;
+  --color-brand-orange-dim: #C44208;
+  --color-brand-black: #0D0D0D;
+  --color-brand-dark: #111111;
+  --color-brand-card: #161616;
+  --color-brand-elevated: #1c1c1c;
+  --color-brand-border: #2a2a2a;
+  --color-brand-muted: #888888;
+  --color-brand-mid: #b3b3b3;
+  --color-brand-white: #F5F5F5;
+  --color-brand-success: #4ade80;
+
+  /* Fonts */
+  --font-heading: 'Bebas Neue', system-ui, sans-serif;
+  --font-condensed: 'Barlow Condensed', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+
+  /* Layout */
+  --container-screen: 1280px;
+}
+
+:root {
+  --background: #0D0D0D;
+  --foreground: #F5F5F5;
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-weight: 400;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--color-brand-orange);
+  color: var(--color-brand-white);
+}
+
+/* Grain texture overlay */
+.grain-overlay {
+  position: relative;
+}
+
+.grain-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grain-overlay > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Headings default styling */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+/* Animation utilities */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.7s ease-out forwards;
+}
+
+/* Prose tweaks for blog / resource bodies */
+.prose-mn {
+  color: var(--color-brand-white);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.prose-mn h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  color: var(--color-brand-white);
+}
+
+.prose-mn h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-brand-white);
+}
+
+.prose-mn p {
+  margin-bottom: 1.25rem;
+}
+
+.prose-mn strong {
+  color: var(--color-brand-orange);
+  font-weight: 600;
+}
+
+.prose-mn ul, .prose-mn ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.prose-mn ul li {
+  list-style: disc;
+  margin-bottom: 0.5rem;
+}
+
+.prose-mn ol li {
+  list-style: decimal;
+  margin-bottom: 0.5rem;
+}
+
+.prose-mn a {
+  color: var(--color-brand-orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.15s;
+}
+
+.prose-mn a:hover {
+  color: var(--color-brand-orange-dim);
+}
+
+.prose-mn blockquote {
+  border-left: 3px solid var(--color-brand-orange);
+  padding-left: 1.25rem;
+  margin: 1.5rem 0;
+  font-family: var(--font-condensed);
+  font-size: 1.25rem;
+  color: var(--color-brand-mid);
+}
+
+.prose-mn code {
+  background: var(--color-brand-elevated);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}

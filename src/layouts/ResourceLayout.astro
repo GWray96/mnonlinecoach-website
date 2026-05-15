@@ -1,0 +1,80 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import ResourceDownloadForm from '@/components/forms/ResourceDownloadForm.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { SITE } from '@/lib/site';
+import { articleSchema, breadcrumbSchema } from '@/lib/schema';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'resources'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/resources/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const schemas = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url,
+    publishedAt: d.publishedAt,
+    author: SITE.founder.name,
+    section: 'Resources',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Resources', url: `${SITE.url}/resources` },
+    { name: d.title, url },
+  ]),
+];
+
+const ctaVariant = d.ctaService === 'community' ? 'community' : d.ctaService === 'coaching' ? 'coaching' : 'challenge';
+---
+<BaseLayout title={d.title} description={d.description} schemas={schemas} keywords={d.tags}>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Resources', url: '/resources' },
+          { name: d.title, url: `/resources/${entry.id}` },
+        ]}
+        class="mb-8"
+      />
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>
+            <Icon name="lucide:file-text" class="inline w-3.5 h-3.5 -mt-0.5 mr-1" />
+            Free · {d.type}
+          </SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-4xl sm:text-5xl md:text-6xl leading-[1.02]">{d.title}</h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid leading-relaxed">{d.description}</p>
+        </div>
+        <aside class="lg:col-span-2 bg-brand-card border border-brand-orange rounded-lg p-6 sm:p-7 lg:sticky lg:top-24">
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">Free download</p>
+          <h2 class="font-heading text-2xl text-brand-white mb-4">Send me the PDF</h2>
+          <ResourceDownloadForm
+            resourceSlug={entry.id}
+            resourceTitle={d.title}
+            pdfPath={d.pdfPath}
+            cta="Get the PDF"
+          />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <Content />
+    </div>
+  </section>
+
+  <CTA variant={ctaVariant} />
+</BaseLayout>

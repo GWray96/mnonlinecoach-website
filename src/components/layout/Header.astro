@@ -1,0 +1,95 @@
+---
+import { Icon } from 'astro-icon/components';
+import { NAV_PRIMARY, SITE } from '@/lib/site';
+import Button from '@/components/ui/Button.astro';
+const path = Astro.url.pathname;
+---
+<header class="sticky top-0 z-50 bg-brand-black/90 backdrop-blur-md border-b border-brand-border">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2 group" aria-label="MN Online Coach home">
+        <span class="font-heading text-2xl text-brand-white group-hover:text-brand-orange transition-colors">MN</span>
+        <span class="hidden sm:inline font-condensed text-xs uppercase tracking-[0.25em] text-brand-mid">Online Coach</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Primary">
+        {NAV_PRIMARY.map((item) => (
+          <a
+            href={item.href}
+            class={`text-sm font-condensed uppercase tracking-widest transition-colors ${
+              path.startsWith(item.href) && item.href !== '/' ? 'text-brand-orange' : 'text-brand-white hover:text-brand-orange'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="hidden md:flex items-center gap-3">
+        <Button href="/community" variant="ghost" size="sm">
+          <Icon name="lucide:message-circle" class="w-4 h-4" />
+          Community
+        </Button>
+        <Button href={SITE.contact.booking} variant="solid" size="sm" external>
+          Book a Call
+        </Button>
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="lg:hidden inline-flex items-center justify-center p-2 text-brand-white hover:text-brand-orange transition-colors"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="lucide:menu" class="w-6 h-6" id="mobile-icon-open" />
+        <Icon name="lucide:x" class="w-6 h-6 hidden" id="mobile-icon-close" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="lg:hidden hidden border-t border-brand-border bg-brand-black">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 py-6 space-y-2">
+      {NAV_PRIMARY.map((item) => (
+        <a
+          href={item.href}
+          class="block py-3 text-lg font-condensed uppercase tracking-widest text-brand-white hover:text-brand-orange border-b border-brand-border/40 transition-colors"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href="/community"
+        class="block py-3 text-lg font-condensed uppercase tracking-widest text-brand-white hover:text-brand-orange border-b border-brand-border/40 transition-colors"
+      >
+        Free Community
+      </a>
+      <a
+        href={SITE.contact.booking}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-4 block w-full text-center bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 hover:bg-brand-orange-dim transition-colors"
+      >
+        Book a Call
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const open = document.getElementById('mobile-icon-open');
+  const close = document.getElementById('mobile-icon-close');
+  if (toggle && menu && open && close) {
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      menu.classList.toggle('hidden');
+      open.classList.toggle('hidden');
+      close.classList.toggle('hidden');
+      toggle.setAttribute('aria-label', expanded ? 'Open menu' : 'Close menu');
+    });
+  }
+</script>

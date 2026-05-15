@@ -1,0 +1,21 @@
+---
+interface Props {
+  variant?: 'orange' | 'border' | 'success';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+const { variant = 'border', size = 'sm', class: className = '' } = Astro.props;
+
+const variants = {
+  orange: 'bg-brand-orange/15 text-brand-orange border-brand-orange/40',
+  border: 'bg-brand-elevated text-brand-mid border-brand-border',
+  success: 'bg-brand-success/15 text-brand-success border-brand-success/40',
+};
+const sizes = {
+  sm: 'text-xs px-2.5 py-1',
+  md: 'text-sm px-3 py-1.5',
+};
+---
+<span class={`inline-flex items-center gap-1.5 border rounded-full font-condensed font-semibold uppercase tracking-wider ${variants[variant]} ${sizes[size]} ${className}`}>
+  <slot />
+</span>

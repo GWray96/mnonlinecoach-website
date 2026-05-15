@@ -1,0 +1,22 @@
+---
+import { Icon } from 'astro-icon/components';
+interface Props {
+  items: { name: string; url: string }[];
+  class?: string;
+}
+const { items, class: className = '' } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class={`text-sm ${className}`}>
+  <ol class="flex flex-wrap items-center gap-1.5 text-brand-mid font-condensed uppercase tracking-wider">
+    {items.map((item, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <Icon name="lucide:chevron-right" class="w-3.5 h-3.5 text-brand-border" />}
+        {i === items.length - 1 ? (
+          <span class="text-brand-white" aria-current="page">{item.name}</span>
+        ) : (
+          <a href={item.url} class="hover:text-brand-orange transition-colors">{item.name}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,30 @@
+---
+import { Icon } from 'astro-icon/components';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+
+const pains = [
+  { icon: 'lucide:rotate-ccw', title: 'You start strong every Monday', body: 'And by Wednesday the takeaway is back. This is a structure problem, not a willpower problem.' },
+  { icon: 'lucide:trending-down', title: 'The scale won\'t budge', body: 'You\'re tracking but nothing moves. Probably because your number is wrong, your protein is half what it should be, or you\'re unintentionally bingeing weekends.' },
+  { icon: 'lucide:clock', title: 'No time to train properly', body: 'You don\'t need six sessions. Three well-built sessions a week, around your job, will outperform six chaotic ones.' },
+  { icon: 'lucide:trophy', title: 'You\'ve done this before. It didn\'t stick.', body: 'Most plans work in the gym and fail in the kitchen, on the weekend, or on holiday. You don\'t need another plan. You need accountability.' },
+];
+---
+<section class="py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <SectionLabel>Sound familiar?</SectionLabel>
+      <Heading as="h2" size="lg" class="mt-4">If you're stuck, it's almost always one of these.</Heading>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+      {pains.map((p) => (
+        <div class="bg-brand-card border border-brand-border rounded-lg p-6 sm:p-7 hover:border-brand-orange transition-colors">
+          <Icon name={p.icon} class="w-7 h-7 text-brand-orange" />
+          <h3 class="mt-4 font-heading text-xl sm:text-2xl text-brand-white">{p.title}</h3>
+          <p class="mt-3 text-brand-mid leading-relaxed">{p.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

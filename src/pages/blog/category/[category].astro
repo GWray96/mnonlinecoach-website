@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { SITE } from '@/lib/site';
+import { breadcrumbSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const categories = [...new Set(posts.map((p) => p.data.category))];
+  return categories.map((category) => ({
+    params: { category: category.toLowerCase() },
+    props: { category, posts: posts.filter((p) => p.data.category === category) },
+  }));
+}
+
+interface Props {
+  category: string;
+  posts: Awaited<ReturnType<typeof getCollection<'blog'>>>;
+}
+const { category, posts } = Astro.props;
+const sorted = posts.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Blog', url: `${SITE.url}/blog` },
+    { name: category, url: `${SITE.url}/blog/category/${category.toLowerCase()}` },
+  ]),
+];
+---
+<BaseLayout
+  title={`${category} Articles — MN Online Coach`}
+  description={`No-BS articles on ${category.toLowerCase()} for working men. Written by Maciej Nowicki.`}
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Blog', url: '/blog' },
+          { name: category, url: `/blog/category/${category.toLowerCase()}` },
+        ]}
+        class="mb-8"
+      />
+      <SectionLabel>Category</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">{category}</h1>
+      <p class="mt-5 text-lg text-brand-mid">All articles in {category.toLowerCase()}.</p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {sorted.map((p) => <PostCard post={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="community" />
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import { Icon } from 'astro-icon/components';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+
+const tiers = [
+  {
+    badge: 'Free · No catch',
+    title: 'WhatsApp Community',
+    pitch: 'See how I coach before you spend a penny. Daily prompts, accountability buddies, live Q&A in the group.',
+    bullets: ['Daily nutrition + training prompts', 'Group accountability', 'Direct access to ask me anything'],
+    cta: { label: 'Join the WhatsApp group', href: '/community' },
+    accent: false,
+  },
+  {
+    badge: '£197 · One-time',
+    title: '28-Day Challenge',
+    pitch: 'Four weeks of structure. Custom calorie target, training plan, daily check-ins. Built to prove what you\'re capable of when you actually show up.',
+    bullets: ['Personalised calorie + macro plan', 'Daily check-ins', 'Three-session weekly programme', 'Private comms with me'],
+    cta: { label: 'See the 28-Day Challenge', href: '/coaching/28-day-challenge' },
+    accent: true,
+  },
+  {
+    badge: 'Ongoing · Monthly',
+    title: '1-to-1 Coaching',
+    pitch: 'For people who want this to stick. Weekly reviews, plan adjustments, body composition tracking, daily accountability.',
+    bullets: ['Weekly programme + plan reviews', 'Daily accountability + answer-by-evening', 'Photo + measurement tracking', 'Built around your week, not a generic template'],
+    cta: { label: 'See 1-to-1 Coaching', href: '/coaching/1-to-1-coaching' },
+    accent: false,
+  },
+];
+---
+<section class="py-20 sm:py-24 bg-brand-dark border-y border-brand-border">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-12">
+      <SectionLabel>How we work together</SectionLabel>
+      <Heading as="h2" size="lg" class="mt-4">Pick your level of pressure.</Heading>
+      <p class="mt-4 text-lg text-brand-mid">Most people start free. Some jump straight to the challenge. A few want full coaching from day one. All three options share the same approach — discipline over motivation, structure over hype.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+      {tiers.map((tier) => (
+        <article class={`relative bg-brand-card border ${tier.accent ? 'border-brand-orange' : 'border-brand-border'} rounded-lg p-6 sm:p-8 flex flex-col gap-5 hover:border-brand-orange transition-colors`}>
+          {tier.accent && (
+            <span class="absolute -top-3 left-6 bg-brand-orange text-brand-white text-xs font-condensed font-semibold uppercase tracking-widest px-3 py-1 rounded">
+              Most picked
+            </span>
+          )}
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">{tier.badge}</p>
+          <h3 class="font-heading text-3xl text-brand-white">{tier.title}</h3>
+          <p class="text-brand-mid leading-relaxed">{tier.pitch}</p>
+          <ul class="space-y-2.5">
+            {tier.bullets.map((b) => (
+              <li class="flex items-start gap-2.5 text-sm text-brand-white">
+                <Icon name="lucide:check" class="w-4 h-4 mt-1 text-brand-orange flex-shrink-0" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={tier.cta.href}
+            class={`mt-auto inline-flex items-center justify-center gap-2 ${tier.accent ? 'bg-brand-orange text-brand-white hover:bg-brand-orange-dim' : 'bg-transparent text-brand-white border border-brand-border hover:border-brand-orange hover:text-brand-orange'} font-condensed font-semibold uppercase tracking-widest px-6 py-3 transition-colors`}
+          >
+            {tier.cta.label}
+            <Icon name="lucide:arrow-right" class="w-4 h-4" />
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

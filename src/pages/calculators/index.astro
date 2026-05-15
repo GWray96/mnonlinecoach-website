@@ -1,0 +1,80 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { getCalculators } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const calcs = await getCalculators();
+const totalSearches = calcs.reduce((acc, c) => acc + (c.data.monthlySearches || 0), 0);
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Calculators', url: `${SITE.url}/calculators` },
+  ]),
+];
+
+const icons: Record<string, string> = {
+  tdee: 'lucide:flame',
+  'calorie-deficit': 'lucide:target',
+  bmr: 'lucide:activity',
+  macro: 'lucide:pie-chart',
+  protein: 'lucide:beef',
+  'body-fat': 'lucide:scale',
+};
+---
+<BaseLayout
+  title="Free Fitness Calculators — TDEE, BMR, Macro, Protein & More"
+  description="Free, no-BS calculators for TDEE, calorie deficit, BMR, macros, protein and body fat — built for working men who train. The numbers every fat-loss plan starts with."
+  schemas={schemas}
+  keywords={['tdee calculator', 'bmr calculator', 'macro calculator', 'protein calculator', 'calorie deficit calculator', 'body fat calculator']}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Calculators', url: '/calculators' }]} class="mb-8" />
+      <SectionLabel>Free tools · No fluff</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Every plan starts<br /><span class="text-brand-orange">with a number.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-3xl leading-relaxed">
+        Six free calculators that give you the numbers every fat-loss or muscle plan is built on. Two minutes each, no spam, results emailed only if you want them.
+      </p>
+      {totalSearches > 0 && (
+        <p class="mt-4 text-xs font-condensed uppercase tracking-widest text-brand-muted">
+          Used by over {Math.round(totalSearches / 1000)}k people every month
+        </p>
+      )}
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {calcs.map((c) => (
+          <a
+            href={`/calculators/${c.id}`}
+            class="group bg-brand-card border border-brand-border rounded-lg p-6 hover:border-brand-orange hover:bg-brand-elevated transition-colors flex flex-col gap-4"
+          >
+            <div class="flex items-start justify-between">
+              <Icon name={icons[c.data.calcType] || 'lucide:calculator'} class="w-8 h-8 text-brand-orange" />
+              {c.data.monthlySearches && c.data.monthlySearches >= 10000 && (
+                <span class="text-xs font-condensed uppercase tracking-widest text-brand-orange">Popular</span>
+              )}
+            </div>
+            <h2 class="font-heading text-2xl sm:text-3xl text-brand-white group-hover:text-brand-orange transition-colors">{c.data.title}</h2>
+            <p class="text-sm text-brand-mid leading-relaxed line-clamp-3">{c.data.description}</p>
+            <span class="mt-auto inline-flex items-center gap-1.5 text-xs font-condensed uppercase tracking-widest text-brand-white group-hover:text-brand-orange transition-colors">
+              Use it free <Icon name="lucide:arrow-right" class="w-3.5 h-3.5" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="community" />
+</BaseLayout>

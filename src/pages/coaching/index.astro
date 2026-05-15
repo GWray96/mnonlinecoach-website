@@ -1,0 +1,83 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { getServices } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const services = await getServices();
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Coaching', url: `${SITE.url}/coaching` },
+  ]),
+];
+---
+<BaseLayout
+  title="Online Coaching — 28-Day Challenge & 1-to-1 with Maciej"
+  description="Two ways to work with me: the 28-Day Challenge (£197 one-time) or ongoing 1-to-1 coaching. Both built on daily accountability and structure."
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Coaching', url: '/coaching' }]} class="mb-8" />
+      <SectionLabel>How we work together</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Two doors.<br /><span class="text-brand-orange">Same approach.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-3xl leading-relaxed">
+        Whether you want a 28-day test-drive or ongoing accountability, you're getting the same thing — discipline, structure, and someone watching. Pick the level of commitment that matches where you are.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {services.map((s) => (
+          <article class="bg-brand-card border border-brand-border rounded-lg p-7 sm:p-8 flex flex-col gap-5 hover:border-brand-orange transition-colors">
+            <div>
+              <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">{s.data.priceLabel} · {s.data.duration}</p>
+              <h2 class="mt-3 font-heading text-3xl sm:text-4xl text-brand-white">{s.data.title}</h2>
+              <p class="mt-3 text-brand-mid leading-relaxed">{s.data.summary}</p>
+            </div>
+            <ul class="space-y-2.5">
+              {s.data.includes.slice(0, 5).map((i) => (
+                <li class="flex items-start gap-2.5 text-sm text-brand-white">
+                  <Icon name="lucide:check" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+                  <span>{i}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={`/coaching/${s.id}`}
+              class="mt-auto inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 hover:bg-brand-orange-dim transition-colors"
+            >
+              See full breakdown <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+          </article>
+        ))}
+
+        <article class="bg-brand-card border border-brand-border rounded-lg p-7 sm:p-8 flex flex-col gap-5 hover:border-brand-orange transition-colors lg:col-span-2">
+          <div>
+            <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Free · No catch</p>
+            <h2 class="mt-3 font-heading text-3xl sm:text-4xl text-brand-white">WhatsApp Community</h2>
+            <p class="mt-3 text-brand-mid leading-relaxed">Want to see how I coach before spending anything? The community is free and active. Daily prompts, group accountability, direct access to ask questions.</p>
+          </div>
+          <a
+            href="/community"
+            class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors w-fit"
+          >
+            Join the WhatsApp Group <Icon name="lucide:arrow-right" class="w-4 h-4" />
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="multi" title="Not sure where to start?" subtitle="Book a free 15-minute call. I'll point you to the right level — no pitch, just clarity." />
+</BaseLayout>

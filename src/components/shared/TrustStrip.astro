@@ -1,0 +1,60 @@
+---
+/**
+ * TrustStrip — quantitative trust block placed under the hero on commercial pages.
+ *
+ * Different from TrustBar (icon labels). This shows numbers: client count, results, rating.
+ * Designed to do social proof above the fold on every commercial landing.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Stat {
+  value: string;
+  label: string;
+  icon?: string;
+}
+
+interface Props {
+  stats?: Stat[];
+  rating?: { value: number; count: number };
+  class?: string;
+}
+
+const defaultStats: Stat[] = [
+  { value: '25', label: 'Active clients', icon: 'lucide:users' },
+  { value: '2+', label: 'Years coaching', icon: 'lucide:calendar' },
+  { value: '30', label: 'Client cap', icon: 'lucide:shield-check' },
+  { value: '24h', label: 'Reply SLA', icon: 'lucide:clock' },
+];
+
+const { stats = defaultStats, rating, class: className = '' } = Astro.props;
+---
+<section class={`bg-brand-dark border-y border-brand-border ${className}`}>
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center justify-between">
+      <ul class={`grid grid-cols-2 ${stats.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-4 sm:gap-8 flex-1`}>
+        {stats.map((stat) => (
+          <li class="flex items-center gap-3">
+            {stat.icon && (
+              <Icon name={stat.icon} class="w-7 h-7 text-brand-orange flex-shrink-0" />
+            )}
+            <div>
+              <p class="font-heading text-2xl sm:text-3xl text-brand-white leading-none">{stat.value}</p>
+              <p class="text-[10px] sm:text-xs font-condensed uppercase tracking-widest text-brand-mid mt-1">{stat.label}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {rating && (
+        <div class="flex items-center gap-3 border-t lg:border-t-0 lg:border-l border-brand-border pt-4 lg:pt-0 lg:pl-8">
+          <div class="flex items-center gap-1 text-brand-orange">
+            {[...Array(5)].map(() => <Icon name="lucide:star" class="w-4 h-4 fill-current" />)}
+          </div>
+          <div>
+            <p class="text-brand-white font-heading text-lg leading-none">{rating.value.toFixed(1)}</p>
+            <p class="text-xs font-condensed uppercase tracking-wider text-brand-mid mt-1">{rating.count} reviews</p>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+---
+import { Icon } from 'astro-icon/components';
+interface Props {
+  name: string;
+  result: string;
+  quote: string;
+  location?: string;
+  image?: string;
+  class?: string;
+}
+const { name, result, quote, location, image, class: className = '' } = Astro.props;
+---
+<figure class={`bg-brand-card border border-brand-border rounded-lg p-6 sm:p-7 flex flex-col gap-4 ${className}`}>
+  <div class="flex items-center gap-1 text-brand-orange">
+    {[...Array(5)].map(() => <Icon name="lucide:star" class="w-4 h-4 fill-current" />)}
+  </div>
+  <blockquote class="text-brand-white text-base sm:text-lg leading-relaxed italic">
+    "{quote}"
+  </blockquote>
+  <figcaption class="mt-auto flex items-center gap-3 pt-4 border-t border-brand-border">
+    {image && (
+      <img src={image} alt={name} class="w-11 h-11 rounded-full object-cover border border-brand-border" loading="lazy" />
+    )}
+    <div>
+      <p class="font-heading text-lg text-brand-white">{name}</p>
+      <p class="text-xs font-condensed uppercase tracking-wider text-brand-orange">{result}{location ? ` · ${location}` : ''}</p>
+    </div>
+  </figcaption>
+</figure>

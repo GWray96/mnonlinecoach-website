@@ -1,0 +1,110 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import { breadcrumbSchema, faqPageSchema, serviceSchema, personSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const faq = [
+  { q: 'What does "sustainable weight loss coaching" actually mean?', a: 'Weight loss that holds past month three. No crash diets, no 1,200-calorie targets, no banned food groups. Moderate calorie deficits (15–25% below TDEE), higher protein, training built around your real schedule. The aim is the body you keep, not the fastest scale drop.' },
+  { q: 'How is this different from a typical diet plan?', a: 'A diet ends. Coaching builds the habits and accountability system that survives after the diet ends. We track calories for 4–8 weeks, then transition to eyeball portion sizes. Training becomes automatic by week 6. The structure outlasts the plan.' },
+  { q: 'How long does sustainable weight loss actually take?', a: 'Visible change by week 2. The habit shift — the thing that means you do not rebound — usually clicks at week 4 to 6. Big body composition shifts: 12 to 16 weeks. Most clients stay 6 to 12 months for the long arc.' },
+  { q: 'What if I have a lot to lose?', a: "Approach doesn't change, timeline does. Someone with 30kg+ to lose stays on the plan longer (often 12 months minimum). Same principles: moderate deficit, high protein, daily WhatsApp accountability, plan adjustments every 4–6 weeks." },
+  { q: 'Do you do extreme low-carb or keto?', a: 'No. Most clients do best on a balanced macro split (30% protein, 40% carbs, 30% fat). Carbs fuel training, which preserves muscle, which keeps fat loss sustainable. Keto works for some, but it usually adds restriction without speeding results.' },
+];
+
+const schemas = [
+  serviceSchema({
+    name: 'Sustainable Weight Loss Coaching',
+    description: 'Sustainable weight loss coaching for UK men. Habit-based approach, daily WhatsApp accountability, no crash diets. Built to last past month three.',
+    url: `${SITE.url}/sustainable-weight-loss-coaching`,
+    serviceType: 'Online Weight Loss Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+  }),
+  personSchema(),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Sustainable Weight Loss Coaching', url: `${SITE.url}/sustainable-weight-loss-coaching` },
+  ]),
+];
+---
+<BaseLayout
+  title="Sustainable Weight Loss Coaching — Built to Last Past Month Three"
+  description="Sustainable weight loss coach for working men. Habit-based approach, daily WhatsApp accountability, no crash diets. Built to last. Capped at 30 active clients. From £197."
+  schemas={schemas}
+  keywords={['sustainable weight loss coach', 'sustainable weight loss coaching', 'habit based weight loss coach', 'long term weight loss coach', 'lasting weight loss coach']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Sustainable Weight Loss Coaching', url: '/sustainable-weight-loss-coaching' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>Habit-based · No crash diets</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Weight loss that<br /><span class="text-brand-orange">actually sticks.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            For men who've lost weight before and put it back on. Sustainable habits, daily WhatsApp accountability, moderate deficits — built to hold past month three.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href={SITE.contact.booking} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors">
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a href="/coaching/1-to-1-coaching" class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors">
+              See 1-to-1 Coaching
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard pitch="Sustainable weight loss coach. Habit-based, daily WhatsApp accountability, no crash diets. Built to last past month three." />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>What "sustainable" means in practice</h2>
+      <p>Most fat loss coaching focuses on the fastest possible scale drop. That's a 6–8 week problem. The real problem is what happens at month 6, 12, 24.</p>
+      <p>The clients who keep weight off for years have three things in common: <strong>moderate deficits, high protein, and habits they could maintain at maintenance calories</strong>. None of them are doing 1,200-calorie days, keto, or anything they couldn't keep up indefinitely.</p>
+
+      <h2>The 4 pillars of sustainable weight loss</h2>
+      <h3>1. Moderate calorie deficit (15–25% below TDEE)</h3>
+      <p>Big enough to see weekly change. Small enough to preserve muscle and sanity. Most clients lose 0.5–1kg per week. Faster than that usually burns muscle and rebounds.</p>
+
+      <h3>2. High protein (1g per lb body-weight)</h3>
+      <p>The single non-negotiable macro. Preserves muscle in a deficit. Keeps hunger manageable. Speeds recovery. Most men eat half what they need — fixing this often unlocks fat loss without any other change.</p>
+
+      <h3>3. Resistance training, 3–4 sessions/week</h3>
+      <p>Cardio is fine but not the main lever. Lifting weights preserves the lean mass you need to look "leaner" rather than "smaller". Progressive overload — adding weight or reps over time — is the trigger.</p>
+
+      <h3>4. Daily WhatsApp accountability</h3>
+      <p>The mechanism. Tracking is hard without it. Plans drift without it. Habits don't stick without it. Daily check-ins are how intention becomes action on the days you don't feel like training.</p>
+
+      <h2>Why this approach holds</h2>
+      <p>When clients reach goal weight on this plan, the transition to maintenance is small — usually just 200–300 extra calories per day. There's no "diet over" moment. The habits that lost the weight are the same habits that keep it off.</p>
+
+      <h2>Start the conversation</h2>
+      <p>If you've lost weight before and watched it come back, you're not lazy. You're using the wrong system. A sustainable system isn't more discipline — it's a structure that doesn't require white-knuckle effort.</p>
+      <p><a href={SITE.contact.booking}>Book a free 15-minute call</a> and let's talk about whether this approach fits where you are now.</p>
+    </div>
+  </section>
+
+  <FAQ items={faq} title="Sustainable weight loss coaching — questions" />
+
+  <CTA variant="coaching" />
+</BaseLayout>

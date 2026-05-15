@@ -1,0 +1,93 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import TrustBar from '@/components/home/TrustBar.astro';
+import PainPoints from '@/components/home/PainPoints.astro';
+import ValueLadder from '@/components/home/ValueLadder.astro';
+import TransformationGrid from '@/components/home/TransformationGrid.astro';
+import FreeResourcesStrip from '@/components/home/FreeResourcesStrip.astro';
+import CTA from '@/components/shared/CTA.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import InlineTestimonial from '@/components/shared/InlineTestimonial.astro';
+import NewsletterForm from '@/components/forms/NewsletterForm.astro';
+import { localBusinessSchema, faqPageSchema, serviceSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const homeFaq = [
+  { q: 'How much does online fitness coaching cost in the UK?', a: `It varies. Most online fitness coaches in the UK charge between £150–£260 per month. My pricing: free WhatsApp community, £197 one-off for the 28-Day Challenge, or 1-to-1 coaching from £197/month. The price reflects the daily attention, not session counts.` },
+  { q: "What's the difference between an online fitness coach and a personal trainer?", a: "A personal trainer typically delivers sessions in person at a gym — usually 1 hour, once or twice a week. An online fitness coach delivers structure, accountability and review remotely, with daily contact. For body composition goals, daily accountability beats one in-person hour a week." },
+  { q: "What's the difference between the 28-Day Challenge and 1-to-1 Coaching?", a: 'The 28-Day Challenge is a four-week structured cohort — personalised calories + macros, daily check-ins, fixed start dates. 1-to-1 Coaching is ongoing, fully personalised from day one, with weekly review calls and bespoke programming.' },
+  { q: 'Do I need a gym?', a: 'Either works. Most clients train in a commercial gym; some train at home with adjustable dumbbells and a bar. Coaching is built around whatever equipment you have.' },
+  { q: "I've tried this stuff before and it didn't stick. Why is this different?", a: "Most plans fail because nobody's watching. The single biggest variable in my coaching is daily WhatsApp check-ins — a quick message every day that turns intention into action. That's the part that's been missing." },
+  { q: 'How quickly will I see results?', a: 'Week two for most. The scale moves, clothes fit differently, energy lifts. The real change — the sticky one — happens around week four to six when the habits feel automatic.' },
+  { q: 'Is this just for men?', a: "Most of my clients are working men in their 30s and 40s, but the approach is gender-neutral — it cares about whether you show up." },
+];
+
+const schemas = [
+  localBusinessSchema(),
+  serviceSchema({
+    name: 'Online Fitness Coaching',
+    description: 'Online fitness coaching for working men. Sustainable fat loss, daily WhatsApp accountability, habit-based approach. Capped at 30 active clients.',
+    url: SITE.url,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+    priceSpecification: { price: 197, priceCurrency: 'GBP', billingDuration: 'P1M' },
+  }),
+  faqPageSchema(homeFaq),
+];
+---
+<BaseLayout
+  title={`Online Fitness Coach for Men — Sustainable Fat Loss + Daily Accountability`}
+  description={SITE.description}
+  schemas={schemas}
+  keywords={['online fitness coach', 'online fitness coach uk', 'online weight loss coach', 'online coach for men', 'sustainable weight loss coach', 'fat loss coach', 'online fitness coaching uk']}
+>
+  <Hero />
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-12 sm:py-16 border-b border-brand-border">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 space-y-8">
+      <AICard />
+      <div class="bg-brand-dark border border-brand-border rounded-lg p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div>
+            <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Not ready to book yet?</p>
+            <p class="font-heading text-2xl text-brand-white mt-1">Get the MN weekly first.</p>
+            <p class="text-sm text-brand-mid mt-1">One short email a week. Real coaching, no hype. Free.</p>
+          </div>
+          <div class="sm:max-w-sm sm:w-full">
+            <NewsletterForm source="home-soft-card" cta="Subscribe" placeholder="Your email" compact />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PainPoints />
+
+  <InlineTestimonial
+    quote="I'd been training for three years and never looked like I trained. Twelve weeks in and the change is mad. The check-ins are what did it — I couldn't quietly skip days anymore."
+    name="Jack"
+    result="Down 11kg in 12 weeks"
+    occupation="Site Manager"
+    location="Sheffield"
+  />
+
+  <ValueLadder />
+  <TransformationGrid />
+
+  <InlineTestimonial
+    quote="Tried apps. Tried YouTube. Tried two other online coaches. Maciej is the only one who actually replies the same day. The plan worked because somebody was watching."
+    name="Dawid"
+    result="-8kg fat, +3kg muscle"
+    occupation="Engineer"
+    location="Leeds"
+  />
+
+  <FreeResourcesStrip />
+  <FAQ items={homeFaq} title="Common questions" />
+  <CTA variant="multi" />
+</BaseLayout>

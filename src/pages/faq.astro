@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { getCollection } from 'astro:content';
+import { breadcrumbSchema, faqPageSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const faqGroups = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
+const allQuestions = faqGroups.flatMap((g) => g.data.questions);
+
+const schemas = [
+  faqPageSchema(allQuestions),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'FAQ', url: `${SITE.url}/faq` },
+  ]),
+];
+---
+<BaseLayout
+  title="FAQ — MN Online Coach"
+  description="Honest answers about coaching with Maciej — pricing, format, results, who it's for, who it isn't."
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'FAQ', url: '/faq' }]} class="mb-8" />
+      <SectionLabel>FAQ · Honest answers</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Ask anything.<br /><span class="text-brand-orange">Get a straight answer.</span>
+      </h1>
+    </div>
+  </section>
+
+  {faqGroups.map((g) => (
+    <FAQ items={g.data.questions} title={g.data.topic} label={`Topic · ${g.data.topic}`} />
+  ))}
+
+  <CTA variant="community" />
+</BaseLayout>

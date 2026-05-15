@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import GlossaryCard from '@/components/glossary/GlossaryCard.astro';
+import GlossaryAlphabetNav from '@/components/glossary/GlossaryAlphabetNav.astro';
+import { getPublishedGlossary, getGlossaryAlphabet } from '@/lib/content';
+import { breadcrumbSchema, definedTermSetSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const terms = await getPublishedGlossary();
+const letters = await getGlossaryAlphabet();
+
+// Group terms by alphabet letter
+const byLetter: Record<string, typeof terms> = {};
+for (const t of terms) {
+  const letter = t.data.alphabetLetter.toUpperCase();
+  if (!byLetter[letter]) byLetter[letter] = [];
+  byLetter[letter].push(t);
+}
+
+const schemas = [
+  definedTermSetSchema({
+    name: 'MN Online Coach Fitness Glossary',
+    description: 'Plain-English definitions of fitness terms — TDEE, BMR, macros, body recomposition, progressive overload, RPE, and more.',
+    url: `${SITE.url}/fitness-glossary`,
+    hasDefinedTerm: terms.map((t) => ({
+      name: t.data.term,
+      description: t.data.shortDefinition,
+      url: `${SITE.url}/fitness-glossary/${t.id}`,
+    })),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Fitness Glossary', url: `${SITE.url}/fitness-glossary` },
+  ]),
+];
+---
+<BaseLayout
+  title="Fitness Glossary — Plain-English Definitions of Every Term"
+  description={`The MN Online Coach Fitness Glossary. ${terms.length}+ plain-English definitions: TDEE, BMR, macros, body recomposition, progressive overload, RPE, and more.`}
+  schemas={schemas}
+  keywords={['fitness glossary', 'fitness terms', 'fitness dictionary', 'gym terms explained', 'lifting glossary']}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Fitness Glossary', url: '/fitness-glossary' }]} class="mb-8" />
+      <SectionLabel>Fitness Glossary · {terms.length} terms</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Plain English.<br /><span class="text-brand-orange">No jargon.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-3xl leading-relaxed">
+        Every fitness term you'll come across in coaching, training and nutrition — defined in clear English, with the practical implications spelled out. Search, filter, or scroll.
+      </p>
+    </div>
+  </section>
+
+  <GlossaryAlphabetNav letters={letters} />
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 space-y-10">
+      {letters.map((letter) => (
+        <div data-letter-section={letter} id={`letter-${letter}`}>
+          <h2 class="font-heading text-5xl text-brand-orange mb-6 sticky top-[14.5rem] sm:top-[15.5rem] z-20 bg-brand-black/95 backdrop-blur-md py-2">{letter}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {byLetter[letter].map((t) => <GlossaryCard entry={t} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <CTA variant="community" />
+</BaseLayout>

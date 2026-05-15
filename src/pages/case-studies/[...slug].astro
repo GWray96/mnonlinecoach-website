@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import CaseStudyLayout from '@/layouts/CaseStudyLayout.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('caseStudies', ({ data }) => !data.draft && data.permissionConfirmed);
+  return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<CaseStudyLayout entry={entry} />

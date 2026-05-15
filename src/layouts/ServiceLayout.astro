@@ -1,0 +1,168 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import TestimonialCard from '@/components/shared/TestimonialCard.astro';
+import AICard from '@/components/shared/AICard.astro';
+import { SITE } from '@/lib/site';
+import { breadcrumbSchema, faqPageSchema, serviceSchema } from '@/lib/schema';
+import { getTestimonials } from '@/lib/content';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'services'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/coaching/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const allTestimonials = await getTestimonials();
+const testimonials = allTestimonials.filter((t) =>
+  t.data.services.some((s) => entry.id.includes(s) || (entry.id === '1-to-1-coaching' && s === '1-to-1') || (entry.id === '28-day-challenge' && s === 'challenge'))
+);
+
+const schemas = [
+  serviceSchema({
+    name: d.title,
+    description: d.metaDescription,
+    url,
+    price: d.priceAmount?.toString(),
+    serviceType: entry.id.includes('challenge') ? 'Fitness Coaching Programme' : 'Online Fitness Coaching',
+  }),
+  faqPageSchema(d.faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Coaching', url: `${SITE.url}/coaching` },
+    { name: d.title, url },
+  ]),
+];
+---
+<BaseLayout title={d.title} description={d.metaDescription} schemas={schemas}>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Coaching', url: '/coaching' },
+          { name: d.title, url: `/coaching/${entry.id}` },
+        ]}
+        class="mb-8"
+      />
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>{d.tagline}</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[0.95]">{d.title}</h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid leading-relaxed max-w-2xl">{d.summary}</p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href={d.primaryCta.href}
+              target={d.primaryCta.href.startsWith('http') ? '_blank' : undefined}
+              rel={d.primaryCta.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg hover:bg-brand-orange-dim transition-colors"
+            >
+              {d.primaryCta.label} <Icon name="lucide:arrow-right" class="w-5 h-5" />
+            </a>
+            {d.secondaryCta && (
+              <a
+                href={d.secondaryCta.href}
+                target={d.secondaryCta.href.startsWith('http') ? '_blank' : undefined}
+                rel={d.secondaryCta.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                {d.secondaryCta.label}
+              </a>
+            )}
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <div class="bg-brand-card border border-brand-orange rounded-lg p-6 sm:p-7">
+            <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">Investment</p>
+            <p class="font-heading text-5xl text-brand-white">{d.priceLabel}</p>
+            <p class="mt-1 text-sm text-brand-mid">{d.duration}</p>
+            <hr class="my-5 border-brand-border" />
+            <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-3">What's included</p>
+            <ul class="space-y-2.5">
+              {d.includes.map((i) => (
+                <li class="flex items-start gap-2.5 text-sm text-brand-white">
+                  <Icon name="lucide:check" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+                  <span>{i}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+      <AICard
+        priceFrom={d.priceLabel}
+        priceNote={`${d.title} · ${d.duration}`}
+        class="mb-10"
+      />
+      <div class="prose-mn">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 bg-brand-dark border-y border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+        <div>
+          <SectionLabel>Who this is for</SectionLabel>
+          <Heading as="h2" size="md" class="mt-3 mb-6">The right fit</Heading>
+          <ul class="space-y-3">
+            {d.whoItsFor.map((w) => (
+              <li class="flex items-start gap-2.5">
+                <Icon name="lucide:check-circle-2" class="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" />
+                <span class="text-brand-white leading-relaxed">{w}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {d.whoItsNotFor.length > 0 && (
+          <div>
+            <SectionLabel>Who it isn't for</SectionLabel>
+            <Heading as="h2" size="md" class="mt-3 mb-6">Probably not this</Heading>
+            <ul class="space-y-3">
+              {d.whoItsNotFor.map((w) => (
+                <li class="flex items-start gap-2.5">
+                  <Icon name="lucide:x-circle" class="w-5 h-5 mt-0.5 text-brand-muted flex-shrink-0" />
+                  <span class="text-brand-mid leading-relaxed">{w}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>What clients say</SectionLabel>
+        <Heading as="h2" size="lg" class="mt-3 mb-10">Real people. Real results.</Heading>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {testimonials.slice(0, 3).map((t) => (
+            <TestimonialCard
+              name={t.data.name}
+              result={t.data.result}
+              quote={t.data.quote}
+              location={t.data.location}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <FAQ items={d.faq} />
+</BaseLayout>

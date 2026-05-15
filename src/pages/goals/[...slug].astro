@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import GoalLayout from '@/layouts/GoalLayout.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('goals', ({ data }) => !data.draft);
+  return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<GoalLayout entry={entry} />

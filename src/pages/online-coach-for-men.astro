@@ -1,0 +1,114 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import { breadcrumbSchema, faqPageSchema, serviceSchema, personSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const faq = [
+  { q: "Why specifically coaching for men?", a: "Because that's who I work with. Most of my clients are working men 30–50 — busy careers, families, time-pressed, tired of starting and stopping. The methodology works for anyone, but I've built my system around this profile." },
+  { q: "What kind of men do you work with?", a: "Working men in their 30s and 40s. Office, hybrid, trades. Often with kids, often time-pressed. Usually they've tried apps, YouTube programmes, gym-floor PTs — and want a coach who actually pays attention." },
+  { q: "Do I need to be fit already?", a: "No. The Free WhatsApp Community is the lowest-risk entry point — start there if you've been out of training for a while. Once you're back to baseline habits, the 28-Day Challenge or 1-to-1 Coaching is appropriate." },
+  { q: "How much time per week does it take?", a: "Three or four training sessions (3–4 hours total), 15 minutes of meal prep most evenings, and 30 seconds for the daily WhatsApp check-in. That's the assignment. Total weekly time: roughly 5 hours." },
+  { q: "How much does it cost?", a: 'Three pricing tiers: free WhatsApp community, £197 one-off for the 28-Day Challenge, 1-to-1 coaching from £197/month.' },
+];
+
+const schemas = [
+  serviceSchema({
+    name: 'Online Coaching for Men',
+    description: 'Online fitness coaching specifically for working men 30–50. Sustainable fat loss, daily WhatsApp accountability, real habits, no nonsense.',
+    url: `${SITE.url}/online-coach-for-men`,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+  }),
+  personSchema(),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Coach for Men', url: `${SITE.url}/online-coach-for-men` },
+  ]),
+];
+---
+<BaseLayout
+  title="Online Coach for Men — Sustainable Fat Loss + Daily Accountability"
+  description="Online coaching for working men 30–50. Daily WhatsApp accountability, sustainable habits, real coaching from a real coach. Capped at 30 active clients. From £197."
+  schemas={schemas}
+  keywords={['online coach for men', 'online coaching for men', 'online fitness coach for men', 'online weight loss coach for men', 'fitness coaching for men uk']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Online Coach for Men', url: '/online-coach-for-men' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>For working men · 30–50 · UK</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Online coach<br /><span class="text-brand-orange">built for men.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            Working men 30–50 who keep starting and stopping. Sustainable fat loss, daily WhatsApp accountability, real coaching — capped at 30 active clients.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href={SITE.contact.booking} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors">
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a href="/coaching/28-day-challenge" class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors">
+              See the 28-Day Challenge
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard pitch="Online coach for working men 30–50. Daily WhatsApp accountability, sustainable habits, no nonsense. Capped at 30 active clients." />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>The client profile</h2>
+      <p>Most of my work is with men 30–50: established careers, families, time-pressed. Often working hybrid. Usually with one or two failed attempts behind them — Slimming World, gym memberships that lapsed, online coaches who never replied.</p>
+      <p>What's missing isn't motivation, knowledge, or willpower. It's <strong>structure plus someone watching daily</strong>. That's what I do.</p>
+
+      <h2>The three things I coach for</h2>
+      <ol>
+        <li><strong>Sustainable fat loss</strong> — body composition change that holds past month three. Most clients lose 4–8kg in the 28-Day Challenge, 10–20kg+ over a 12-week block.</li>
+        <li><strong>Building real habits</strong> — the training and nutrition becomes automatic, not a daily white-knuckle effort. Usually clicks around week 4–6.</li>
+        <li><strong>Confidence + identity</strong> — the side effect of proving to yourself you can be consistent. This is the one clients don't expect and value most.</li>
+      </ol>
+
+      <h2>How coaching is structured</h2>
+      <ul>
+        <li>Personalised calorie + macro plan from your <a href="/calculators/tdee">TDEE</a></li>
+        <li>3–4 session weekly training programme (adapted to your gym)</li>
+        <li>Daily WhatsApp check-ins, same-day reply</li>
+        <li>Weekly Sunday video review</li>
+        <li>Monthly progress check (photos + measurements)</li>
+        <li>Plan adjustments every 4–6 weeks based on actual data</li>
+      </ul>
+
+      <h2>Three ways in</h2>
+      <ul>
+        <li><a href="/community">Free WhatsApp community</a> — try the room before the gym</li>
+        <li><a href="/coaching/28-day-challenge">28-Day Challenge — £197</a> — structured cohort, four weeks, proof of concept</li>
+        <li><a href="/coaching/1-to-1-coaching">1-to-1 Coaching — from £197/month</a> — ongoing, fully personalised, 3-month minimum</li>
+      </ul>
+    </div>
+  </section>
+
+  <FAQ items={faq} title="Online coaching for men — common questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>

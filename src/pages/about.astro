@@ -1,0 +1,92 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { SITE } from '@/lib/site';
+import { breadcrumbSchema, personSchema } from '@/lib/schema';
+
+const schemas = [
+  personSchema(),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'About', url: `${SITE.url}/about` },
+  ]),
+];
+---
+<BaseLayout
+  title="About Maciej — Boxing-Trained Online Fitness Coach in Sheffield"
+  description="Maciej Nowicki — boxing-trained online fitness coach, Sheffield-based, helping working men lock in sustainable habits and get lean. The story and approach behind MN Online Coach."
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'About', url: '/about' }]} class="mb-8" />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+        <div>
+          <SectionLabel>The coach</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Boxing taught me <span class="text-brand-orange">discipline</span>. Coaching is how I pass it on.
+          </h1>
+          <p class="mt-6 text-lg text-brand-mid leading-relaxed">
+            I didn't get into fitness through aesthetics. I got into it through boxing — a sport that doesn't care how you look, only whether you showed up. That's the education I bring to coaching.
+          </p>
+        </div>
+        <div class="relative aspect-[4/5] max-w-md mx-auto lg:max-w-none w-full">
+          <img
+            src="/images/maciej-portrait.jpg"
+            alt="Maciej Nowicki, online coach in Sheffield"
+            class="w-full h-full object-cover rounded-lg border border-brand-border"
+            loading="eager"
+            width="600"
+            height="750"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>From the ring to the gym</h2>
+      <p>Boxing doesn't reward motivation. It rewards turning up. Whether you feel like training, whether you're sleep-deprived, whether work has chewed up your week — the bell rings on time and the round starts.</p>
+      <p>That principle quietly rebuilt how I thought about discipline. By the time I moved into coaching, I knew the people who actually got results weren't the ones with the perfect plan. They were the ones who kept showing up, every day, regardless of how they felt that morning.</p>
+
+      <h2>Why I coach men who are stuck</h2>
+      <p>Most fitness coaching is built around motivation: new year, new me, three-week challenges with Instagram aesthetics. It works until the motivation runs out — which it always does. I work with working men in their 30s and 40s who've tried the apps, tried the YouTube programmes, tried doing it alone, and want a different approach.</p>
+      <p>The approach is simple. Get the numbers right. Build a structure that fits real life. Then check in daily. The check-ins are the engine. They turn intention into action on the days when action doesn't feel easy.</p>
+
+      <h2>What I'm not</h2>
+      <p>I'm not an influencer. I'm not going to motivate you with rage cardio reels or shame you with shirtless mirror selfies. I'm not selling shortcuts, supplements, or transformation packages with "guaranteed" results.</p>
+      <p>What you get is a coach who takes a small number of clients, watches them closely, and gives them honest feedback. That's the entire offering.</p>
+
+      <h2>The setup</h2>
+      <p>I run my coaching online, from Sheffield. Most of my work is one-to-one via WhatsApp and weekly video calls, with the occasional in-person session for clients local to the city. I cap active clients at around 30 so daily check-ins stay meaningful — when I'm full, you go on a waitlist.</p>
+      <p>If you've read this far, you're probably the kind of person I work well with. Book a call and let's see if it fits.</p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 bg-brand-dark border-y border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <SectionLabel>Principles</SectionLabel>
+      <Heading as="h2" size="lg" class="mt-3 mb-10">What I coach by.</Heading>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {[
+          { icon: 'lucide:zap', title: 'Discipline over motivation', body: 'Motivation is a feeling. Discipline is a decision. We build the second one, every day.' },
+          { icon: 'lucide:eye', title: 'Accountability is a feature', body: 'Daily check-ins. Not to catch you out — to keep you honest with yourself when nobody else is watching.' },
+          { icon: 'lucide:line-chart', title: 'Data over feelings', body: "We track. We measure. We adjust based on what's actually happening, not what we hope is happening." },
+        ].map((p) => (
+          <article class="bg-brand-card border border-brand-border rounded-lg p-6">
+            <Icon name={p.icon} class="w-7 h-7 text-brand-orange" />
+            <h3 class="mt-4 font-heading text-2xl text-brand-white">{p.title}</h3>
+            <p class="mt-3 text-brand-mid leading-relaxed">{p.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="multi" />
+</BaseLayout>

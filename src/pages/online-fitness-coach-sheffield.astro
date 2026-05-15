@@ -1,0 +1,155 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import TestimonialCard from '@/components/shared/TestimonialCard.astro';
+import { getTestimonials } from '@/lib/content';
+import { breadcrumbSchema, faqPageSchema, localBusinessSchema, serviceSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const testimonials = await getTestimonials();
+
+const faq = [
+  { q: 'Are you an in-person personal trainer or an online fitness coach?', a: "Online fitness coach. I'm Sheffield-based but coaching is delivered fully online — daily WhatsApp + weekly video calls. The advantage: you train at whichever Sheffield gym suits (Hillsborough Leisure Centre, PureGym, JD Gyms, Virgin Active, or your home setup), with a coach watching daily." },
+  { q: 'Where in Sheffield are you based?', a: 'Central Sheffield. I work with clients across S1, S6, S7, S10, S11 and surrounding postcodes — but coaching is online, so location within Sheffield is just a matter of which gym is convenient for you.' },
+  { q: 'Which Sheffield gyms do clients use?', a: 'Whichever fits your area — Hillsborough Leisure Centre, PureGym (multiple branches), JD Gyms, Virgin Active, or home setups. The programme adapts to whatever you have.' },
+  { q: 'How much does online fitness coaching cost?', a: 'Three tiers: free WhatsApp community, £197 one-off for the 28-Day Challenge, 1-to-1 coaching from £197/month.' },
+  { q: 'Do you take complete beginners?', a: 'Yes — but I usually recommend starting in the free WhatsApp community first to build the basic habits. Then move into the 28-Day Challenge or 1-to-1 once you have a baseline.' },
+];
+
+const schemas = [
+  localBusinessSchema({
+    url: `${SITE.url}/online-fitness-coach-sheffield`,
+    pageTitle: 'Online Fitness Coach in Sheffield',
+    areaServed: ['Sheffield', 'South Yorkshire', 'United Kingdom'],
+  }),
+  serviceSchema({
+    name: 'Online Fitness Coaching in Sheffield',
+    description: 'Online fitness coaching for working men based in or around Sheffield. Daily WhatsApp accountability, sustainable habits, weekly video reviews.',
+    url: `${SITE.url}/online-fitness-coach-sheffield`,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+  }),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Fitness Coach Sheffield', url: `${SITE.url}/online-fitness-coach-sheffield` },
+  ]),
+];
+---
+<BaseLayout
+  title="Online Fitness Coach Sheffield — Daily Accountability + Sustainable Habits"
+  description="Sheffield-based online fitness coach. Online delivery for working men anywhere in Sheffield — daily WhatsApp accountability, weekly video reviews, sustainable fat loss. Capped at 30 active clients."
+  schemas={schemas}
+  keywords={['online fitness coach sheffield', 'fitness coach sheffield', 'online weight loss coach sheffield', 'body transformation coach sheffield', 'online coach sheffield']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Online Fitness Coach Sheffield', url: '/online-fitness-coach-sheffield' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="relative border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>
+            <Icon name="lucide:map-pin" class="inline w-3.5 h-3.5 -mt-0.5 mr-1" />
+            Sheffield-based · Online delivery
+          </SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Online fitness coach<br /><span class="text-brand-orange">in Sheffield.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            For Sheffield-based men who want sustainable fat loss with daily accountability. Online delivery, train at any Sheffield gym, daily WhatsApp check-ins, weekly video reviews — capped at 30 active clients.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href={SITE.contact.booking}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+            >
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a
+              href="/coaching/28-day-challenge"
+              class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+            >
+              See the 28-Day Challenge
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard basedIn="Sheffield, South Yorkshire" />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <p class="text-lg">If you're in Sheffield and you've cycled through gym memberships and online apps with little to show for it, you already know the gap. Information is everywhere. <strong>Accountability is rare.</strong></p>
+
+      <h2>Online coaching, Sheffield-based</h2>
+      <p>I'm Maciej — boxing-trained, Sheffield-based. I cap active clients at 30 so daily check-ins stay genuinely personal. Most coaching is delivered online via WhatsApp and weekly video calls, which means you can train at whichever Sheffield gym suits — Hillsborough Leisure Centre, PureGym, JD Gyms, Virgin Active, or your home setup.</p>
+
+      <h2>What the coaching covers</h2>
+      <ul>
+        <li>A personalised calorie and macro plan based on your accurate <a href="/calculators/tdee">TDEE</a></li>
+        <li>A weekly training programme built around your gym and equipment</li>
+        <li><strong>Daily WhatsApp check-ins</strong>, answered same-day</li>
+        <li>Weekly Sunday video review calls</li>
+        <li>Monthly progress reviews with photos + measurements</li>
+        <li>Travel + work-trip protocols built in</li>
+      </ul>
+
+      <h2>Sheffield areas I work with</h2>
+      <p>Online delivery means I work with clients across every Sheffield suburb. The most common areas I see:</p>
+      <ul>
+        <li><strong>Hillsborough (S6)</strong> — working families, mix of trades and professionals</li>
+        <li><strong>Crookes / Broomhill (S10)</strong> — university staff, postgrads, young professionals</li>
+        <li><strong>Ecclesall (S11)</strong> — established professionals, family-aged</li>
+        <li><strong>Nether Edge / Sharrow (S7)</strong> — leafy, residential, professional</li>
+        <li><strong>Walkley (S6)</strong> — no-nonsense, mix of trades and professionals</li>
+        <li><strong>Sheffield city centre (S1)</strong> — younger professionals, lunchtime trainers</li>
+      </ul>
+
+      <h2>How much does online fitness coaching cost in Sheffield?</h2>
+      <p>Same as anywhere I coach — postcode doesn't change pricing:</p>
+      <ul>
+        <li><strong>Free WhatsApp community</strong> — daily prompts, zero spend</li>
+        <li><strong>28-Day Challenge — £197 one-time</strong> — fully personalised, daily WhatsApp check-ins</li>
+        <li><strong>1-to-1 Coaching — from £197/month</strong> — ongoing, 3-month minimum</li>
+      </ul>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section class="py-16 sm:py-20 bg-brand-dark border-y border-brand-border">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Real Sheffield clients</SectionLabel>
+        <Heading as="h2" size="lg" class="mt-3 mb-10">Working men. Real results.</Heading>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {testimonials.slice(0, 3).map((t) => (
+            <TestimonialCard name={t.data.name} result={t.data.result} quote={t.data.quote} location={t.data.location} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <FAQ items={faq} title="Sheffield online fitness coaching — questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>

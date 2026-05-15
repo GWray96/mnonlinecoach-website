@@ -1,0 +1,155 @@
+---
+/**
+ * StickyEmailBar — slim email capture bar that slides up from the bottom of the viewport.
+ *
+ * Triggers: after 20% scroll. Dismissible (sets 7-day cookie). Mobile-prominent, desktop subtle.
+ * Goes onto every page via BaseLayout. Source = 'sticky-bar' for GHL attribution.
+ */
+---
+<div
+  id="sticky-email-bar"
+  class="fixed bottom-0 left-0 right-0 z-40 translate-y-full opacity-0 transition-all duration-300 pointer-events-none"
+  data-sticky-email-bar
+  aria-hidden="true"
+>
+  <div class="bg-brand-card border-t border-brand-orange shadow-2xl">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-3 sm:py-4">
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:block flex-shrink-0">
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Weekly · Free</p>
+          <p class="font-heading text-base sm:text-lg text-brand-white leading-tight">No-BS coaching, in your inbox.</p>
+        </div>
+        <div class="sm:hidden flex-1 min-w-0">
+          <p class="font-condensed text-[10px] uppercase tracking-widest text-brand-orange">Weekly · Free</p>
+          <p class="font-heading text-base text-brand-white leading-tight">Get the MN weekly</p>
+        </div>
+        <form
+          data-sticky-form
+          class="flex-1 flex gap-2 min-w-0"
+          novalidate
+        >
+          <label class="sr-only" for="sticky-email">Email</label>
+          <input
+            id="sticky-email"
+            name="email"
+            type="email"
+            required
+            placeholder="Email"
+            autocomplete="email"
+            class="flex-1 min-w-0 bg-brand-elevated border border-brand-border text-brand-white px-3 py-2 text-sm placeholder:text-brand-muted focus:outline-none focus:border-brand-orange transition-colors rounded"
+          />
+          <button
+            type="submit"
+            class="bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-wider px-4 py-2 text-sm border border-brand-orange hover:bg-brand-orange-dim transition-colors whitespace-nowrap rounded"
+          >
+            Get it
+          </button>
+        </form>
+        <button
+          type="button"
+          data-sticky-dismiss
+          class="text-brand-mid hover:text-brand-white transition-colors p-1 flex-shrink-0"
+          aria-label="Dismiss email bar"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <p data-sticky-status class="hidden mt-2 text-xs font-condensed uppercase tracking-wider"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const COOKIE = 'mn_sticky_email_dismissed';
+    const SCROLL_TRIGGER = 0.2; // 20% scrolled
+
+    function getCookie(name: string): string | null {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    function setCookie(name: string, value: string, days: number) {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    }
+
+    if (getCookie(COOKIE)) return; // user dismissed within 7 days
+
+    const bar = document.getElementById('sticky-email-bar');
+    if (!bar) return;
+
+    let shown = false;
+    function maybeShow() {
+      if (shown) return;
+      const scrolled = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
+      if (scrolled > SCROLL_TRIGGER) {
+        shown = true;
+        bar!.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+        bar!.setAttribute('aria-hidden', 'false');
+        window.removeEventListener('scroll', maybeShow);
+      }
+    }
+    window.addEventListener('scroll', maybeShow, { passive: true });
+    maybeShow();
+
+    // Dismiss
+    const dismiss = bar.querySelector<HTMLButtonElement>('[data-sticky-dismiss]');
+    dismiss?.addEventListener('click', () => {
+      bar.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+      bar.setAttribute('aria-hidden', 'true');
+      setCookie(COOKIE, '1', 7);
+    });
+
+    // Form submission
+    const form = bar.querySelector<HTMLFormElement>('[data-sticky-form]');
+    const status = bar.querySelector<HTMLElement>('[data-sticky-status]');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const email = (fd.get('email') || '').toString().trim();
+      if (!email) return;
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.textContent = 'Sending…';
+        status.classList.remove('hidden', 'text-brand-orange', 'text-brand-success');
+        status.classList.add('text-brand-mid');
+      }
+      try {
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, source: 'sticky-bar' }),
+        });
+        const j = await res.json();
+        if (j.ok) {
+          if (status) {
+            status.textContent = "You're in. Check your inbox.";
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-success');
+          }
+          form.reset();
+          setCookie(COOKIE, '1', 30); // longer dismiss after successful signup
+          setTimeout(() => {
+            bar.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+          }, 2500);
+        } else {
+          if (status) {
+            status.textContent = j.error || 'Something went wrong.';
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-orange');
+          }
+          if (btn) btn.disabled = false;
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'Network error. Try again.';
+          status.classList.remove('text-brand-mid');
+          status.classList.add('text-brand-orange');
+        }
+        if (btn) btn.disabled = false;
+      }
+    });
+  })();
+</script>

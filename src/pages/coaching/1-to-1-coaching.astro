@@ -1,0 +1,7 @@
+---
+import { getEntry } from 'astro:content';
+import ServiceLayout from '@/layouts/ServiceLayout.astro';
+const entry = await getEntry('services', '1-to-1-coaching');
+if (!entry) throw new Error('1-to-1-coaching service entry missing');
+---
+<ServiceLayout entry={entry} />

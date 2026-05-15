@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { getPublishedBlog } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const posts = await getPublishedBlog();
+const categories = [...new Set(posts.map((p) => p.data.category))];
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Blog', url: `${SITE.url}/blog` },
+  ]),
+];
+---
+<BaseLayout
+  title="Blog — No-BS Coaching, Fat Loss & Training"
+  description="Honest articles on fat loss, training, nutrition and mindset for working men. Written by Maciej Nowicki."
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog' }]} class="mb-8" />
+      <SectionLabel>Blog · Honest writing</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Articles for men who<br /><span class="text-brand-orange">want the truth.</span>
+      </h1>
+      <div class="mt-8 flex flex-wrap gap-2">
+        <a href="/blog" class="px-4 py-2 bg-brand-orange text-brand-white text-xs font-condensed font-semibold uppercase tracking-widest hover:bg-brand-orange-dim transition-colors">All</a>
+        {categories.map((c) => (
+          <a
+            href={`/blog/category/${c.toLowerCase()}`}
+            class="px-4 py-2 bg-transparent text-brand-white text-xs font-condensed font-semibold uppercase tracking-widest border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+          >
+            {c}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {posts.map((p) => <PostCard post={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="community" />
+</BaseLayout>

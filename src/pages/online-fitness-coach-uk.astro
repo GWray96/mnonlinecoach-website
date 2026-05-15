@@ -1,0 +1,175 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import InlineTestimonial from '@/components/shared/InlineTestimonial.astro';
+import { getOnlineCityLocations } from '@/lib/content';
+import { breadcrumbSchema, faqPageSchema, localBusinessSchema, serviceSchema, personSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const cities = await getOnlineCityLocations();
+
+const faq = [
+  { q: 'How much does online fitness coaching cost in the UK?', a: 'Most online fitness coaches in the UK charge between £150–£260/month. My pricing: free WhatsApp community, £197 one-off for the 28-Day Challenge, or 1-to-1 coaching from £197/month. Pricing reflects daily attention, not session counts.' },
+  { q: 'Is online fitness coaching as good as in-person?', a: "For body composition goals — often better. Daily WhatsApp accountability + weekly programme adjustments beat one hour a week with a gym-floor PT. The lever is coaching frequency, not session length." },
+  { q: 'Where can I be based?', a: 'Anywhere in the UK, and most of the world. UK clients form the bulk of my work. International clients (when capacity allows) work too — check-ins are async, video calls are scheduled around your time zone.' },
+  { q: 'What do I need to start?', a: "A phone (for WhatsApp), a gym or home setup with adjustable dumbbells minimum, and three to four hours a week to train. That's it." },
+  { q: 'Will I get a generic template?', a: 'No. Every client has a personalised programme built around their TDEE, goal, equipment, and weekly schedule. I cap clients at 30 active so coaching stays genuinely individual.' },
+  { q: 'How quickly do you respond to messages?', a: 'Same day, usually within 4 hours. The whole point of daily check-ins is that they happen daily, not weekly.' },
+  { q: 'How is online fitness coaching different from an app?', a: 'An app gives you a calorie target and a workout video. A coach gives you accountability, plan adjustments, and someone watching when you would otherwise quietly drift. The app is information; the coach is the system that makes you act on it.' },
+];
+
+const schemas = [
+  localBusinessSchema({ url: `${SITE.url}/online-fitness-coach-uk`, pageTitle: 'Online Fitness Coach UK', areaServed: ['United Kingdom', 'Worldwide'] }),
+  serviceSchema({
+    name: 'Online Fitness Coaching UK',
+    description: 'Online fitness coaching across the UK. Daily WhatsApp accountability, sustainable habits, weekly video reviews, personalised programming. Capped at 30 active clients.',
+    url: `${SITE.url}/online-fitness-coach-uk`,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+    priceSpecification: { price: 197, priceCurrency: 'GBP', billingDuration: 'P1M' },
+  }),
+  personSchema(),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Fitness Coach UK', url: `${SITE.url}/online-fitness-coach-uk` },
+  ]),
+];
+
+const cityItems = cities.map((c) => ({
+  title: c.data.title.replace(/^Online Fitness Coach in /, ''),
+  slug: c.id,
+  href: `/online-fitness-coach/${c.id}`,
+}));
+---
+<BaseLayout
+  title="Online Fitness Coach UK — Sustainable Fat Loss + Daily Accountability"
+  description="Online fitness coach for UK-based men. Boxing-trained Sheffield coach, daily WhatsApp accountability, sustainable habits, capped at 30 active clients. From £197."
+  schemas={schemas}
+  keywords={['online fitness coach uk', 'online fitness coach', 'online fitness coaching uk', 'online fitness coaching', 'best online fitness coach uk', 'online coach uk', 'online coach for men']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Online Fitness Coach UK', url: '/online-fitness-coach-uk' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="relative border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>UK · Online delivery · Daily WhatsApp</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Online fitness coach<br /><span class="text-brand-orange">for working men.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            For UK-based men who keep starting and stopping. Sustainable fat loss, daily WhatsApp accountability, real habits — capped at 30 active clients. No travel. No templates. No nonsense.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href={SITE.contact.booking}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+            >
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a
+              href="/coaching/28-day-challenge"
+              class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+            >
+              See the 28-Day Challenge
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>How online fitness coaching with me works</h2>
+      <p>Three things make this different from the typical online PT or app:</p>
+
+      <ol>
+        <li><strong>Daily WhatsApp accountability.</strong> A 30-second message from you, a 2-minute response from me. Every day. Same-day reply. This is the engine.</li>
+        <li><strong>Habit-based, sustainable approach.</strong> The plan is built to last past month three. No crash diets, no 1,200-calorie cuts, no banned foods.</li>
+        <li><strong>Capped client list.</strong> 30 active clients maximum. When I'm full, you go on a waitlist. This is what makes daily attention possible.</li>
+      </ol>
+
+      <h2>What's included</h2>
+      <ul>
+        <li>Personalised calorie + macro plan based on your accurate <a href="/calculators/tdee">TDEE</a></li>
+        <li>Weekly training programme adapted to your gym or home equipment</li>
+        <li>Daily WhatsApp check-ins, same-day reply</li>
+        <li>Weekly Sunday video review call</li>
+        <li>Monthly photo + measurement progress check</li>
+        <li>Holiday + work-trip protocols built into your plan</li>
+        <li>Programme adjustments every 4–6 weeks based on your data</li>
+      </ul>
+
+      <h2>Why most online coaching fails</h2>
+      <p>Three reasons: too many clients per coach, templated plans, slow response times. A coach managing 60 clients can spend 30 seconds per day per person — that's not coaching, it's customer service.</p>
+      <p>I cap active clients at 30. Daily check-ins are answered same-day. Plans are rebuilt every 4–6 weeks based on your actual data. The investment goes into <strong>attention</strong>, not marketing.</p>
+
+      <h2>Major UK cities I work with</h2>
+      <ul>
+        <li><a href="/online-fitness-coach/manchester">Online fitness coach Manchester</a></li>
+        <li><a href="/online-fitness-coach/leeds">Online fitness coach Leeds</a></li>
+        <li><a href="/online-fitness-coach/birmingham">Online fitness coach Birmingham</a></li>
+        <li><a href="/online-fitness-coach/london">Online fitness coach London</a></li>
+        <li><a href="/online-fitness-coach-sheffield">Sheffield (home base)</a></li>
+      </ul>
+      <p>And every other UK city — online means no geographic limit.</p>
+
+      <h2>How much does online fitness coaching cost?</h2>
+      <p>Three pricing tiers, designed to meet you wherever you are:</p>
+      <ul>
+        <li><strong>Free WhatsApp community</strong> — daily prompts, group accountability, zero spend</li>
+        <li><strong>28-Day Challenge — £197 one-time</strong> — four-week structured cohort, fully personalised, daily WhatsApp check-ins</li>
+        <li><strong>1-to-1 Coaching — from £197/month</strong> — ongoing, fully personalised, 3-month minimum, weekly video reviews</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-12 bg-brand-dark border-y border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <SectionLabel>UK Coverage</SectionLabel>
+      <Heading as="h2" size="sm" class="mt-3 mb-6">Cities I coach in</Heading>
+      <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {cityItems.map((c) => (
+          <li>
+            <a href={c.href} class="flex items-center justify-between bg-brand-card border border-brand-border rounded-lg px-4 py-3 hover:border-brand-orange transition-colors group">
+              <span class="font-condensed text-sm uppercase tracking-wider text-brand-white group-hover:text-brand-orange transition-colors">{c.title}</span>
+              <Icon name="lucide:arrow-up-right" class="w-4 h-4 text-brand-mid group-hover:text-brand-orange" />
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/online-fitness-coach-sheffield" class="flex items-center justify-between bg-brand-card border border-brand-border rounded-lg px-4 py-3 hover:border-brand-orange transition-colors group">
+            <span class="font-condensed text-sm uppercase tracking-wider text-brand-white group-hover:text-brand-orange transition-colors">Sheffield</span>
+            <Icon name="lucide:arrow-up-right" class="w-4 h-4 text-brand-mid group-hover:text-brand-orange" />
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <FAQ items={faq} title="Online fitness coaching — common questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import { SITE } from '@/lib/site';
+interface Props {
+  link?: string;
+  label?: string;
+  variant?: 'card' | 'inline';
+}
+const { link = SITE.contact.booking, label = 'Book a free 15-minute call', variant = 'card' } = Astro.props;
+---
+{variant === 'card' ? (
+  <div class="bg-brand-card border border-brand-border rounded-lg p-6 sm:p-8 text-center">
+    <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-3">Not sure where to start?</p>
+    <p class="font-heading text-2xl sm:text-3xl text-brand-white mb-6">{label}</p>
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-block bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+    >
+      Book a Call →
+    </a>
+    <p class="mt-4 text-xs text-brand-mid">No pitch. Just clarity on what to do next.</p>
+  </div>
+) : (
+  <a
+    href={link}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-block bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 hover:bg-brand-orange-dim transition-colors"
+  >
+    {label} →
+  </a>
+)}

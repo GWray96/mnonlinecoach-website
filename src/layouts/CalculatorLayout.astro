@@ -1,0 +1,187 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { SITE } from '@/lib/site';
+import { faqPageSchema, webApplicationSchema, breadcrumbSchema, howToSchema } from '@/lib/schema';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'calculators'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/calculators/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const allCalcs = await getCollection('calculators');
+const related = allCalcs.filter((c) => d.relatedCalcSlugs.includes(c.id));
+
+// Pull glossary terms whose slug matches this calculator's calcType (e.g. tdee → /fitness-glossary/tdee)
+const allGlossary = await getCollection('glossary', ({ data }) => !data.draft);
+const relatedGlossary = allGlossary.filter((g) => {
+  const matches = [d.calcType.replace('-', ''), d.calcType]; // 'tdee', 'body-fat'
+  return matches.includes(g.id) || g.data.relatedCalcSlugs.includes(entry.id);
+}).slice(0, 6);
+
+const schemas = [
+  webApplicationSchema({ name: d.title, description: d.description, url: d.externalUrl }),
+  faqPageSchema(d.faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Calculators', url: `${SITE.url}/calculators` },
+    { name: d.title, url },
+  ]),
+  ...(d.useCases.length > 0
+    ? [howToSchema({
+        name: `How to use the ${d.title}`,
+        description: d.description,
+        steps: d.useCases.map((u) => ({ name: u, text: u })),
+      })]
+    : []),
+];
+---
+<BaseLayout
+  title={d.metaTitle || d.title}
+  description={d.metaDescription}
+  schemas={schemas}
+  keywords={[d.primaryKeyword, ...d.secondaryKeywords]}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Calculators', url: '/calculators' },
+          { name: d.title, url: `/calculators/${entry.id}` },
+        ]}
+        class="mb-8"
+      />
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>Free · No spam</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-4xl sm:text-5xl md:text-6xl leading-[1.02]">{d.h1}</h1>
+          <p class="mt-5 text-lg text-brand-mid leading-relaxed max-w-3xl">{d.description}</p>
+          {d.monthlySearches && (
+            <p class="mt-4 text-xs font-condensed uppercase tracking-widest text-brand-muted">
+              Used by ~{d.monthlySearches.toLocaleString()} people every month in the UK
+            </p>
+          )}
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href={d.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg hover:bg-brand-orange-dim transition-colors"
+            >
+              Open the {d.title} <Icon name="lucide:arrow-up-right" class="w-5 h-5" />
+            </a>
+            <a
+              href="/calculators"
+              class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 text-lg border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+            >
+              See all calculators
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2 bg-brand-card border border-brand-border rounded-lg p-6">
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange">Common uses</p>
+          <ul class="mt-4 space-y-3">
+            {d.useCases.map((u) => (
+              <li class="flex items-start gap-2.5 text-sm text-brand-white">
+                <Icon name="lucide:check" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+                <span>{u}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+      <div class="prose-mn">
+        <Content />
+      </div>
+
+      {d.inputsExplainer.length > 0 && (
+        <div class="mt-12">
+          <SectionLabel>Inputs explained</SectionLabel>
+          <h2 class="mt-3 font-heading text-3xl sm:text-4xl text-brand-white">What the calculator asks for — and why</h2>
+          <div class="mt-6 space-y-4">
+            {d.inputsExplainer.map((i) => (
+              <div class="bg-brand-card border border-brand-border rounded-lg p-5">
+                <p class="font-condensed text-sm uppercase tracking-widest text-brand-orange">{i.label}</p>
+                <p class="mt-2 text-brand-white leading-relaxed">{i.explanation}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {d.commonMistakes.length > 0 && (
+        <div class="mt-12">
+          <SectionLabel>Watch for</SectionLabel>
+          <h2 class="mt-3 font-heading text-3xl sm:text-4xl text-brand-white">Common mistakes</h2>
+          <ul class="mt-6 space-y-3">
+            {d.commonMistakes.map((m) => (
+              <li class="flex items-start gap-3 bg-brand-card border border-brand-border rounded-lg p-4">
+                <Icon name="lucide:alert-triangle" class="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" />
+                <span class="text-brand-white leading-relaxed">{m}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {d.faq.length > 0 && <FAQ items={d.faq} title={`${d.title} — common questions`} />}
+
+  {related.length > 0 && (
+    <section class="py-16 sm:py-20 bg-brand-dark border-y border-brand-border">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Related</SectionLabel>
+        <Heading as="h2" size="md" class="mt-3 mb-8">Other free calculators</Heading>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {related.map((c) => (
+            <a
+              href={`/calculators/${c.id}`}
+              class="bg-brand-card border border-brand-border rounded-lg p-5 hover:border-brand-orange transition-colors group"
+            >
+              <Icon name="lucide:calculator" class="w-6 h-6 text-brand-orange" />
+              <h3 class="mt-3 font-heading text-xl text-brand-white group-hover:text-brand-orange transition-colors">{c.data.title}</h3>
+              <p class="mt-2 text-sm text-brand-mid line-clamp-2">{c.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {relatedGlossary.length > 0 && (
+    <section class="py-12">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Related terms</SectionLabel>
+        <Heading as="h2" size="sm" class="mt-3 mb-6">Glossary definitions</Heading>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {relatedGlossary.map((t) => (
+            <li>
+              <a href={`/fitness-glossary/${t.id}`} class="flex items-center justify-between bg-brand-card border border-brand-border rounded-lg px-4 py-3 hover:border-brand-orange hover:bg-brand-elevated transition-colors group">
+                <span class="font-condensed text-sm uppercase tracking-wider text-brand-white group-hover:text-brand-orange transition-colors">{t.data.term}</span>
+                <Icon name="lucide:arrow-up-right" class="w-4 h-4 text-brand-mid group-hover:text-brand-orange" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <CTA variant="community" />
+</BaseLayout>

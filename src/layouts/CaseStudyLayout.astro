@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import AICard from '@/components/shared/AICard.astro';
+import CTA from '@/components/shared/CTA.astro';
+import InlineNewsletter from '@/components/forms/InlineNewsletter.astro';
+import BeforeAfterSlider from '@/components/case-studies/BeforeAfterSlider.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { SITE } from '@/lib/site';
+import { breadcrumbSchema, articleSchema, personSchema } from '@/lib/schema';
+
+interface Props {
+  entry: CollectionEntry<'caseStudies'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/case-studies/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const heroImg = d.compositeImage || d.afterImage || d.beforeImage;
+
+// Build a Review schema (high-value for AI Overview citation of client outcomes)
+const reviewSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Review',
+  itemReviewed: {
+    '@type': 'Service',
+    name: d.service === 'challenge' ? 'MN Online — 28-Day Challenge'
+      : d.service === '1-to-1' ? 'MN Online — 1-to-1 Coaching'
+      : 'MN Online — Coaching',
+    provider: { '@id': `${SITE.url}/#organization` },
+  },
+  reviewRating: {
+    '@type': 'Rating',
+    ratingValue: 5,
+    bestRating: 5,
+  },
+  author: { '@type': 'Person', name: d.name },
+  reviewBody: d.quotePrimary,
+  datePublished: d.publishedAt.toISOString().slice(0, 10),
+};
+
+const schemas = [
+  articleSchema({
+    title: `${d.name} — ${d.headline}`,
+    description: d.quotePrimary,
+    url,
+    publishedAt: d.publishedAt,
+    author: SITE.founder.name,
+    section: 'Case Studies',
+  }),
+  reviewSchema,
+  personSchema(),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Case Studies', url: `${SITE.url}/case-studies` },
+    { name: `${d.name} — ${d.headline}`, url },
+  ]),
+];
+
+const serviceLabel = d.service === 'challenge' ? '28-Day Challenge'
+  : d.service === '1-to-1' ? '1-to-1 Coaching'
+  : 'Challenge → 1-to-1';
+---
+<BaseLayout
+  title={`${d.name} — ${d.headline} | Case Study | MN Online Coach`}
+  description={`How ${d.name}${d.age ? `, ${d.age}` : ''}${d.occupation ? `, ${d.occupation}` : ''}${d.location ? ` (${d.location})` : ''} achieved ${d.headline.toLowerCase()} with Maciej. ${d.quotePrimary.slice(0, 120)}`}
+  type="article"
+  publishedTime={d.publishedAt.toISOString()}
+  schemas={schemas}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[
+        { name: 'Home', url: '/' },
+        { name: 'Case Studies', url: '/case-studies' },
+        { name: d.name, url: `/case-studies/${entry.id}` },
+      ]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>Real client · {serviceLabel} · {d.duration}</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            {d.name}<br /><span class="text-brand-orange">{d.headline}</span>
+          </h1>
+          {(d.age || d.occupation || d.location) && (
+            <p class="mt-4 text-brand-mid">
+              {[d.age && `${d.age}`, d.occupation, d.location].filter(Boolean).join(' · ')}
+            </p>
+          )}
+
+          {d.beforeImage && d.afterImage ? (
+            <div class="mt-8">
+              <BeforeAfterSlider
+                beforeImage={d.beforeImage}
+                afterImage={d.afterImage}
+                beforeAlt={`${d.name} before — start of programme`}
+                afterAlt={`${d.name} after — ${d.headline}`}
+              />
+              <p class="mt-2 text-xs text-brand-mid font-condensed uppercase tracking-widest text-center">Drag to compare</p>
+            </div>
+          ) : heroImg && (
+            <div class="mt-8 rounded-lg overflow-hidden border border-brand-border">
+              <Image
+                src={heroImg}
+                alt={`${d.name} transformation — ${d.headline}`}
+                width={1200}
+                height={1500}
+                class="w-full h-auto"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+          )}
+
+          <blockquote class="mt-8 border-l-4 border-brand-orange pl-5 sm:pl-6 py-2">
+            <p class="text-xl sm:text-2xl text-brand-white leading-relaxed italic">"{d.quotePrimary}"</p>
+            <footer class="mt-3 font-condensed text-sm uppercase tracking-widest text-brand-orange">— {d.name}</footer>
+          </blockquote>
+        </div>
+
+        <aside class="lg:col-span-2 lg:sticky lg:top-24 space-y-5">
+          <div class="bg-brand-card border border-brand-orange rounded-lg p-6">
+            <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-4">The numbers</p>
+            <dl class="space-y-3 text-sm">
+              {d.startWeight && (
+                <div class="flex justify-between gap-3"><dt class="text-brand-mid">Starting weight</dt><dd class="text-brand-white">{d.startWeight}</dd></div>
+              )}
+              {d.endWeight && (
+                <div class="flex justify-between gap-3"><dt class="text-brand-mid">End weight</dt><dd class="text-brand-white">{d.endWeight}</dd></div>
+              )}
+              <div class="flex justify-between gap-3"><dt class="text-brand-mid">Total change</dt><dd class="text-brand-orange font-semibold">{d.totalChange}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-brand-mid">Duration</dt><dd class="text-brand-white">{d.duration}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-brand-mid">Service</dt><dd class="text-brand-white">{serviceLabel}</dd></div>
+            </dl>
+            {d.nonScaleWins.length > 0 && (
+              <>
+                <p class="mt-6 font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-3">Non-scale wins</p>
+                <ul class="space-y-2">
+                  {d.nonScaleWins.map((w) => (
+                    <li class="flex items-start gap-2 text-sm text-brand-white">
+                      <Icon name="lucide:check" class="w-4 h-4 mt-0.5 text-brand-orange flex-shrink-0" />
+                      <span>{w}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
+          <AICard
+            coachName={SITE.founder.name}
+            primaryCta={{ label: d.service === 'challenge' ? 'See the 28-Day Challenge' : 'See 1-to-1 Coaching', href: d.service === 'challenge' ? '/coaching/28-day-challenge' : '/coaching/1-to-1-coaching' }}
+          />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  {(d.triedBefore || d.trainingHistory) && (
+    <section class="py-16 bg-brand-dark border-b border-brand-border">
+      <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+        <SectionLabel>Where {d.name.split(' ')[0]} started</SectionLabel>
+        <Heading as="h2" size="md" class="mt-3 mb-6">The starting line</Heading>
+        {d.trainingHistory && <p><strong>Training history:</strong> {d.trainingHistory}.</p>}
+        {d.triedBefore && <p><strong>What he'd tried:</strong> {d.triedBefore}.</p>}
+      </div>
+    </section>
+  )}
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <SectionLabel>The work</SectionLabel>
+      <Heading as="h2" size="md" class="mt-3 mb-6">What we changed</Heading>
+      <Content />
+    </div>
+  </section>
+
+  {(d.hardestPart || d.surprises || d.stillStruggling) && (
+    <section class="py-16 bg-brand-dark border-y border-brand-border">
+      <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>The honest stuff</SectionLabel>
+        <Heading as="h2" size="md" class="mt-3 mb-8">Not a fairy tale</Heading>
+        <div class="space-y-5">
+          {d.hardestPart && (
+            <div class="bg-brand-card border border-brand-border rounded-lg p-5">
+              <p class="font-condensed text-xs uppercase tracking-wider text-brand-orange mb-2">What was hardest</p>
+              <p class="text-brand-white leading-relaxed">{d.hardestPart}</p>
+            </div>
+          )}
+          {d.surprises && (
+            <div class="bg-brand-card border border-brand-border rounded-lg p-5">
+              <p class="font-condensed text-xs uppercase tracking-wider text-brand-orange mb-2">What surprised him</p>
+              <p class="text-brand-white leading-relaxed">{d.surprises}</p>
+            </div>
+          )}
+          {d.stillStruggling && (
+            <div class="bg-brand-card border border-brand-border rounded-lg p-5">
+              <p class="font-condensed text-xs uppercase tracking-wider text-brand-orange mb-2">What he's still working on</p>
+              <p class="text-brand-white leading-relaxed">{d.stillStruggling}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(d.quoteAdvice || d.quoteDifference) && (
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>In his own words</SectionLabel>
+        <Heading as="h2" size="md" class="mt-3 mb-8">What {d.name.split(' ')[0]} says</Heading>
+        <div class="space-y-6">
+          {d.quoteAdvice && (
+            <blockquote class="bg-brand-card border-l-4 border-brand-orange p-6 rounded-r-lg">
+              <p class="font-condensed text-xs uppercase tracking-wider text-brand-orange mb-2">Advice for someone like he was</p>
+              <p class="text-xl text-brand-white leading-relaxed italic">"{d.quoteAdvice}"</p>
+            </blockquote>
+          )}
+          {d.quoteDifference && (
+            <blockquote class="bg-brand-card border-l-4 border-brand-orange p-6 rounded-r-lg">
+              <p class="font-condensed text-xs uppercase tracking-wider text-brand-orange mb-2">Why this stuck when nothing else did</p>
+              <p class="text-xl text-brand-white leading-relaxed italic">"{d.quoteDifference}"</p>
+            </blockquote>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+    <InlineNewsletter
+      source={`inline-casestudy-${entry.id}`}
+      title={`Want stories like ${d.name.split(' ')[0]}'s every week?`}
+      pitch="One short email a week — real coaching, real client wins, real honest stuff. Direct from Maciej."
+    />
+  </div>
+
+  <CTA variant={d.service === 'challenge' ? 'challenge' : 'coaching'} />
+</BaseLayout>

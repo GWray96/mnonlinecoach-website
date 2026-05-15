@@ -1,0 +1,92 @@
+---
+import Heading from '@/components/ui/Heading.astro';
+import { SITE } from '@/lib/site';
+interface Props {
+  variant?: 'community' | 'challenge' | 'coaching' | 'multi';
+  title?: string;
+  subtitle?: string;
+}
+const { variant = 'multi', title, subtitle } = Astro.props;
+
+const defaults = {
+  community: {
+    title: 'Try the room before you buy the gym',
+    subtitle: 'Free WhatsApp community. Daily prompts, no fluff.',
+    primary: { label: 'Join the Community', href: '/community' },
+    secondary: { label: 'Book a call', href: SITE.contact.booking, external: true },
+  },
+  challenge: {
+    title: 'Ready to stop drifting?',
+    subtitle: 'Four weeks. Plan, accountability, daily check-ins. The 28-Day Challenge.',
+    primary: { label: 'See the 28-Day Challenge', href: '/coaching/28-day-challenge' },
+    secondary: { label: 'Free community', href: '/community' },
+  },
+  coaching: {
+    title: 'Stop guessing. Get coached.',
+    subtitle: '1-to-1 coaching with weekly reviews, personalised plan, and daily accountability.',
+    primary: { label: 'See 1-to-1 Coaching', href: '/coaching/1-to-1-coaching' },
+    secondary: { label: 'Book a call first', href: SITE.contact.booking, external: true },
+  },
+  multi: {
+    title: 'Pick your starting point',
+    subtitle: 'Most people pick one of these three. Pick the one that fits where you are.',
+    primary: { label: 'Book a Call', href: SITE.contact.booking, external: true },
+    secondary: { label: 'See Coaching', href: '/coaching' },
+  },
+};
+const d = defaults[variant];
+---
+<section class="relative py-20 sm:py-24 border-t border-brand-border">
+  <div class="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8 text-center">
+    <Heading as="h2" size="xl">{title || d.title}</Heading>
+    <p class="mt-5 text-lg text-brand-mid max-w-2xl mx-auto">{subtitle || d.subtitle}</p>
+
+    {variant === 'multi' ? (
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto text-left">
+        <a
+          href="/community"
+          class="bg-brand-card border border-brand-border rounded-lg p-6 hover:border-brand-orange transition-colors group"
+        >
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">Free</p>
+          <p class="font-heading text-2xl text-brand-white mb-2 group-hover:text-brand-orange transition-colors">Community</p>
+          <p class="text-sm text-brand-mid">Free WhatsApp group. Get a feel for how I coach.</p>
+        </a>
+        <a
+          href="/coaching/28-day-challenge"
+          class="bg-brand-card border border-brand-orange rounded-lg p-6 hover:bg-brand-elevated transition-colors group"
+        >
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">£197 · One-time</p>
+          <p class="font-heading text-2xl text-brand-white mb-2 group-hover:text-brand-orange transition-colors">28-Day Challenge</p>
+          <p class="text-sm text-brand-mid">Four weeks, structured. Built to show you what's possible.</p>
+        </a>
+        <a
+          href="/coaching/1-to-1-coaching"
+          class="bg-brand-card border border-brand-border rounded-lg p-6 hover:border-brand-orange transition-colors group"
+        >
+          <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">Monthly</p>
+          <p class="font-heading text-2xl text-brand-white mb-2 group-hover:text-brand-orange transition-colors">1-to-1 Coaching</p>
+          <p class="text-sm text-brand-mid">Personalised plan, weekly reviews, daily accountability.</p>
+        </a>
+      </div>
+    ) : (
+      <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+        <a
+          href={d.primary.href}
+          target={d.primary.external ? '_blank' : undefined}
+          rel={d.primary.external ? 'noopener noreferrer' : undefined}
+          class="bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors"
+        >
+          {d.primary.label}
+        </a>
+        <a
+          href={d.secondary.href}
+          target={d.secondary.external ? '_blank' : undefined}
+          rel={d.secondary.external ? 'noopener noreferrer' : undefined}
+          class="bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors"
+        >
+          {d.secondary.label}
+        </a>
+      </div>
+    )}
+  </div>
+</section>

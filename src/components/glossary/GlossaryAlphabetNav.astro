@@ -1,0 +1,118 @@
+---
+/**
+ * Sticky alphabet navigation for /fitness-glossary index.
+ * Scrolls to letter sections + provides category filter + live search.
+ */
+interface Props {
+  letters: string[];
+  categories?: string[];
+}
+const {
+  letters,
+  categories = ['nutrition', 'training', 'recovery', 'method', 'physiology', 'measurement'],
+} = Astro.props;
+const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789'.split('');
+---
+<div class="sticky top-16 z-30 bg-brand-black/95 backdrop-blur-md border-y border-brand-border" data-glossary-nav>
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-4 space-y-3">
+    <!-- Search -->
+    <div class="relative">
+      <input
+        type="search"
+        placeholder="Search terms… (e.g. TDEE, macros, deload)"
+        class="w-full bg-brand-elevated border border-brand-border text-brand-white px-4 py-2.5 placeholder:text-brand-muted focus:outline-none focus:border-brand-orange rounded text-sm"
+        data-glossary-search
+      />
+    </div>
+
+    <!-- Category filter -->
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="px-3 py-1 bg-brand-orange text-brand-white text-xs font-condensed font-semibold uppercase tracking-widest rounded transition-colors"
+        data-category-filter="all"
+      >All</button>
+      {categories.map((cat) => (
+        <button
+          type="button"
+          class="px-3 py-1 bg-transparent text-brand-white text-xs font-condensed font-semibold uppercase tracking-widest border border-brand-border hover:border-brand-orange hover:text-brand-orange rounded transition-colors"
+          data-category-filter={cat}
+        >{cat}</button>
+      ))}
+    </div>
+
+    <!-- Alphabet jump -->
+    <div class="flex flex-wrap gap-1.5">
+      {ALL_LETTERS.map((l) => {
+        const active = letters.includes(l);
+        return (
+          <a
+            href={active ? `#letter-${l}` : undefined}
+            class={`w-7 h-7 inline-flex items-center justify-center text-xs font-condensed font-semibold rounded transition-colors ${
+              active
+                ? 'text-brand-white hover:bg-brand-orange hover:text-brand-white border border-brand-border'
+                : 'text-brand-muted cursor-not-allowed'
+            }`}
+            aria-disabled={!active}
+            tabindex={active ? 0 : -1}
+          >{l}</a>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const nav = document.querySelector('[data-glossary-nav]');
+    if (!nav) return;
+
+    const searchInput = nav.querySelector<HTMLInputElement>('[data-glossary-search]');
+    const categoryButtons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+    let activeCategory = 'all';
+    let query = '';
+
+    function applyFilter() {
+      const cards = document.querySelectorAll<HTMLElement>('[data-letter][data-category]');
+      const letterSections = document.querySelectorAll<HTMLElement>('[data-letter-section]');
+      let anyMatched: Record<string, boolean> = {};
+
+      cards.forEach((card) => {
+        const letter = card.dataset.letter || '';
+        const cat = card.dataset.category || '';
+        const text = (card.textContent || '').toLowerCase();
+        const matchCat = activeCategory === 'all' || cat === activeCategory;
+        const matchQuery = !query || text.includes(query);
+        const visible = matchCat && matchQuery;
+        card.style.display = visible ? '' : 'none';
+        if (visible) anyMatched[letter] = true;
+      });
+
+      letterSections.forEach((section) => {
+        const letter = section.dataset.letterSection || '';
+        section.style.display = anyMatched[letter] ? '' : 'none';
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        query = searchInput.value.toLowerCase().trim();
+        applyFilter();
+      });
+    }
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.categoryFilter || 'all';
+        // Reset all button styles
+        categoryButtons.forEach((b) => {
+          b.classList.remove('bg-brand-orange', 'border-brand-orange');
+          b.classList.add('bg-transparent', 'border-brand-border');
+        });
+        btn.classList.remove('bg-transparent', 'border-brand-border');
+        btn.classList.add('bg-brand-orange', 'border-brand-orange');
+        applyFilter();
+      });
+    });
+  })();
+</script>

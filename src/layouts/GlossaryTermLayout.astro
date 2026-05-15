@@ -1,0 +1,158 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import InlineNewsletter from '@/components/forms/InlineNewsletter.astro';
+import { SITE } from '@/lib/site';
+import { articleSchema, breadcrumbSchema, definedTermSchema } from '@/lib/schema';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'glossary'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/fitness-glossary/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const allGlossary = await getCollection('glossary', ({ data }) => !data.draft);
+const allCalcs = await getCollection('calculators');
+const allBlogs = await getCollection('blog', ({ data }) => !data.draft);
+const allGoals = await getCollection('goals', ({ data }) => !data.draft);
+
+const relatedTerms = allGlossary.filter((g) => d.relatedGlossarySlugs.includes(g.id));
+const relatedCalcs = allCalcs.filter((c) => d.relatedCalcSlugs.includes(c.id));
+const relatedBlogs = allBlogs.filter((b) => d.relatedBlogSlugs.includes(b.id));
+const relatedGoals = allGoals.filter((g) => d.relatedGoalSlugs.includes(g.id));
+
+const ctaVariant = d.ctaService === 'community' ? 'community'
+  : d.ctaService === 'coaching' ? 'coaching'
+  : d.ctaService === 'challenge' ? 'challenge'
+  : 'multi';
+
+const schemas = [
+  definedTermSchema({
+    name: d.term,
+    description: d.shortDefinition,
+    url,
+    alternateName: d.abbreviation,
+    termCode: d.abbreviation,
+    inDefinedTermSet: `${SITE.url}/fitness-glossary`,
+  }),
+  articleSchema({
+    title: d.metaTitle || `${d.term} — Definition`,
+    description: d.metaDescription,
+    url,
+    publishedAt: d.publishedAt,
+    section: 'Glossary',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Fitness Glossary', url: `${SITE.url}/fitness-glossary` },
+    { name: d.term, url },
+  ]),
+];
+---
+<BaseLayout
+  title={d.metaTitle || `${d.term} — Definition`}
+  description={d.metaDescription}
+  schemas={schemas}
+  keywords={[d.primaryKeyword, ...d.relatedKeywords]}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[
+        { name: 'Home', url: '/' },
+        { name: 'Fitness Glossary', url: '/fitness-glossary' },
+        { name: d.term, url: `/fitness-glossary/${entry.id}` },
+      ]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <SectionLabel>Glossary · {d.category}</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">{d.term}</h1>
+      {d.abbreviation && d.abbreviation !== d.term && (
+        <p class="mt-3 text-brand-mid font-condensed uppercase tracking-widest text-sm">Short for: {d.abbreviation}</p>
+      )}
+
+      <!-- Featured-snippet bait: short definition in distinct block -->
+      <aside class="mt-8 bg-brand-card border-l-4 border-brand-orange p-5 sm:p-6 rounded-r-lg">
+        <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-2">In one paragraph</p>
+        <p class="text-lg sm:text-xl text-brand-white leading-relaxed">{d.shortDefinition}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <Content />
+    </div>
+  </section>
+
+  {(relatedCalcs.length > 0 || relatedBlogs.length > 0 || relatedGoals.length > 0) && (
+    <section class="py-12 bg-brand-dark border-y border-brand-border">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Go deeper</SectionLabel>
+        <Heading as="h2" size="sm" class="mt-3 mb-6">Tools + articles on this</Heading>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {relatedCalcs.slice(0, 2).map((c) => (
+            <a href={`/calculators/${c.id}`} class="bg-brand-card border border-brand-border rounded-lg p-5 hover:border-brand-orange transition-colors group">
+              <Icon name="lucide:calculator" class="w-6 h-6 text-brand-orange" />
+              <h3 class="mt-3 font-heading text-lg text-brand-white group-hover:text-brand-orange transition-colors">{c.data.title}</h3>
+              <p class="mt-1 text-xs font-condensed uppercase tracking-widest text-brand-muted">Free calculator</p>
+            </a>
+          ))}
+          {relatedBlogs.slice(0, 2).map((b) => (
+            <a href={`/blog/${b.id}`} class="bg-brand-card border border-brand-border rounded-lg p-5 hover:border-brand-orange transition-colors group">
+              <Icon name="lucide:newspaper" class="w-6 h-6 text-brand-orange" />
+              <h3 class="mt-3 font-heading text-lg text-brand-white group-hover:text-brand-orange transition-colors line-clamp-2">{b.data.title}</h3>
+              <p class="mt-1 text-xs font-condensed uppercase tracking-widest text-brand-muted">Article</p>
+            </a>
+          ))}
+          {relatedGoals.slice(0, 1).map((g) => (
+            <a href={`/goals/${g.id}`} class="bg-brand-card border border-brand-border rounded-lg p-5 hover:border-brand-orange transition-colors group">
+              <Icon name="lucide:target" class="w-6 h-6 text-brand-orange" />
+              <h3 class="mt-3 font-heading text-lg text-brand-white group-hover:text-brand-orange transition-colors line-clamp-2">{g.data.title}</h3>
+              <p class="mt-1 text-xs font-condensed uppercase tracking-widest text-brand-muted">Goal</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {relatedTerms.length > 0 && (
+    <section class="py-12">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Related terms</SectionLabel>
+        <Heading as="h2" size="sm" class="mt-3 mb-6">Other definitions in this cluster</Heading>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {relatedTerms.map((t) => (
+            <li>
+              <a href={`/fitness-glossary/${t.id}`} class="flex items-center justify-between bg-brand-card border border-brand-border rounded-lg px-4 py-3 hover:border-brand-orange hover:bg-brand-elevated transition-colors group">
+                <span class="font-condensed text-sm uppercase tracking-wider text-brand-white group-hover:text-brand-orange transition-colors">{t.data.term}</span>
+                <Icon name="lucide:arrow-up-right" class="w-4 h-4 text-brand-mid group-hover:text-brand-orange" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+    <InlineNewsletter
+      source={`inline-glossary-${entry.id}`}
+      title="The MN weekly · Plain-English fitness writing"
+      pitch="Definitions like this one, but for the topics you actually want to act on. One short email a week."
+    />
+  </div>
+
+  <CTA variant={ctaVariant} />
+</BaseLayout>

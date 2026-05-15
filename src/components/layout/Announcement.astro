@@ -1,0 +1,46 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  variant?: 'challenge' | 'newsletter' | 'community' | 'auto';
+}
+const { variant = 'auto' } = Astro.props;
+
+// Auto-rotate based on month for variety: Jan/May/Sep = challenge (peak fitness search),
+// other months = newsletter
+const month = new Date().getMonth() + 1;
+const peakMonths = [1, 5, 9];
+const resolved: 'challenge' | 'newsletter' | 'community' =
+  variant === 'auto' ? (peakMonths.includes(month) ? 'challenge' : 'newsletter') : variant;
+
+const content: Record<typeof resolved, { icon: string; text: string; cta: string; href: string }> = {
+  challenge: {
+    icon: 'lucide:zap',
+    text: 'New 28-Day Challenge cohort opens monthly · Limited to 8 spots',
+    cta: 'Get in →',
+    href: '/coaching/28-day-challenge',
+  },
+  newsletter: {
+    icon: 'lucide:mail',
+    text: 'The MN weekly · Real coaching · No fluff',
+    cta: 'Subscribe free →',
+    href: '#sticky-email-bar',
+  },
+  community: {
+    icon: 'lucide:message-circle',
+    text: 'Free WhatsApp community · Daily coaching prompts',
+    cta: 'Join free →',
+    href: '/community',
+  },
+};
+const c = content[resolved];
+---
+<div class="bg-brand-orange text-brand-white">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-2.5">
+    <p class="text-center text-xs sm:text-sm font-condensed font-semibold uppercase tracking-widest">
+      <Icon name={c.icon} class="inline w-4 h-4 mr-1.5 -mt-0.5" />
+      {c.text}
+      <a href={c.href} class="ml-2 underline hover:no-underline">{c.cta}</a>
+    </p>
+  </div>
+</div>

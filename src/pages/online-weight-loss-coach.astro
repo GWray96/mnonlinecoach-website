@@ -1,0 +1,118 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import TrustStrip from '@/components/shared/TrustStrip.astro';
+import { breadcrumbSchema, faqPageSchema, serviceSchema, personSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const faq = [
+  { q: 'How much does an online weight loss coach cost in the UK?', a: 'UK online weight loss coaches range from £10/month (basic, app-based) to £300+/month (premium 1-to-1). My pricing: free WhatsApp community, £197 one-off for the 28-Day Challenge (cohort-based), 1-to-1 coaching from £197/month with daily WhatsApp accountability and weekly video reviews.' },
+  { q: 'What does an online weight loss coach actually do?', a: "They build the plan, watch you execute it, and adjust based on what your body shows. My role: set your calorie + macro target, programme your training, check in daily via WhatsApp, run weekly review calls, and tweak the plan every 4–6 weeks based on actual data." },
+  { q: 'Is online weight loss coaching better than dieting alone?', a: "For most people who've failed multiple times, yes. The lever isn't 'better information' — most people already know what to do. The lever is daily accountability and someone making adjustments when the plan stalls." },
+  { q: 'How fast will I lose weight with an online coach?', a: 'Sustainably: 0.5–1kg per week of fat loss for most adults. Faster than that usually burns muscle. The aim isn\'t fastest — it\'s the result that holds past month three.' },
+  { q: 'Will I have to follow a diet I hate?', a: "No. I build calorie and macro targets, not a meal plan. You eat the foods you'd eat anyway, just within the targets. Sustainable means it has to fit your real life." },
+  { q: 'What makes you different from Boots Online Doctor or pharmacy coaching?', a: "Daily attention. Pharmacy coaching apps give you check-ins from a coach managing 200+ clients. I cap at 30. That's the entire difference — and it's why coaching with me costs more than £46/month." },
+];
+
+const schemas = [
+  serviceSchema({
+    name: 'Online Weight Loss Coaching',
+    description: 'Online weight loss coaching for UK men. Sustainable fat loss, daily WhatsApp accountability, habit-based approach. Capped at 30 active clients.',
+    url: `${SITE.url}/online-weight-loss-coach`,
+    serviceType: 'Online Weight Loss Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+    priceSpecification: { price: 197, priceCurrency: 'GBP', billingDuration: 'P1M' },
+  }),
+  personSchema(),
+  faqPageSchema(faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Weight Loss Coach', url: `${SITE.url}/online-weight-loss-coach` },
+  ]),
+];
+---
+<BaseLayout
+  title="Online Weight Loss Coach UK — Sustainable Fat Loss + Daily Accountability"
+  description="Online weight loss coach for UK men. Daily WhatsApp accountability, sustainable habits, no crash diets. From £197 for 4 weeks. Capped at 30 active clients."
+  schemas={schemas}
+  keywords={['online weight loss coach', 'online weight loss coach uk', 'online weight loss coaching', 'weight loss accountability coach', 'sustainable weight loss coach', 'online fat loss coach']}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Online Weight Loss Coach', url: '/online-weight-loss-coach' }]} class="mb-2" />
+    </div>
+  </section>
+
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <div class="lg:col-span-3">
+          <SectionLabel>UK · Online · Daily WhatsApp</SectionLabel>
+          <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+            Online weight loss coach<br /><span class="text-brand-orange">for working men.</span>
+          </h1>
+          <p class="mt-5 text-lg sm:text-xl text-brand-mid max-w-2xl leading-relaxed">
+            Daily WhatsApp accountability. Sustainable habits, not crash diets. A real coach watching you every day — not an app, not a pharmacy plan, not a templated PDF. Capped at 30 active clients.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href={SITE.contact.booking} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 hover:bg-brand-orange-dim transition-colors">
+              Book a free call <Icon name="lucide:arrow-right" class="w-4 h-4" />
+            </a>
+            <a href="/coaching/28-day-challenge" class="inline-flex items-center justify-center gap-2 bg-transparent text-brand-white font-condensed font-semibold uppercase tracking-widest px-8 py-4 border border-brand-border hover:border-brand-orange hover:text-brand-orange transition-colors">
+              See the 28-Day Challenge
+            </a>
+          </div>
+        </div>
+        <aside class="lg:col-span-2">
+          <AICard pitch="Online weight loss coach. Daily WhatsApp accountability, sustainable habits, capped at 30 active clients." />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip rating={{ value: 5, count: 27 }} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+      <h2>Why most weight loss coaching fails</h2>
+      <p>Three problems show up again and again with people who've tried online weight loss coaching before:</p>
+      <ol>
+        <li><strong>The plan was too aggressive.</strong> A 1,200-calorie target, no carbs, daily cardio. It works for three weeks, then real life kicks in and the whole thing collapses.</li>
+        <li><strong>The coach disappeared after week one.</strong> You filled out a form, got a PDF, and never heard from them again unless you chased.</li>
+        <li><strong>No mechanism for plan adjustment.</strong> Bodyweight changes. TDEE drifts. The plan needed to evolve — but nobody was watching the data.</li>
+      </ol>
+
+      <h2>How I do it differently</h2>
+      <h3>1. Sustainable from day one</h3>
+      <p>The plan is built to hold past month three. Moderate calorie deficits (15–25% below your TDEE). Higher protein. No banned foods. The aim is the body composition you keep, not the fastest scale drop.</p>
+
+      <h3>2. Daily WhatsApp accountability</h3>
+      <p>A 30-second message from you every day: weight, food adherence (1–10), training (done/missed), energy level. A 2-minute reply from me with adjustments, encouragement, or a kick where needed. <strong>Same-day response, always.</strong></p>
+
+      <h3>3. Plan reviews every 4–6 weeks</h3>
+      <p>Programme and nutrition targets get rebuilt based on what your data shows. Lifts going up means a different stimulus. Scale stalling means a different deficit. The plan moves as you move.</p>
+
+      <h3>4. Capped client list</h3>
+      <p>30 active clients maximum. When I'm full, you go on a waitlist. This is what makes daily attention real.</p>
+
+      <h2>How to start</h2>
+      <ul>
+        <li><strong>Free</strong> — Join the <a href="/community">WhatsApp community</a></li>
+        <li><strong>£197 one-time</strong> — Start the <a href="/coaching/28-day-challenge">28-Day Challenge</a></li>
+        <li><strong>From £197/month</strong> — Apply for <a href="/coaching/1-to-1-coaching">1-to-1 Coaching</a></li>
+      </ul>
+      <p>If you're not sure which fits, <a href={SITE.contact.booking}>book a free 15-minute call</a>.</p>
+    </div>
+  </section>
+
+  <FAQ items={faq} title="Online weight loss coaching — common questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>

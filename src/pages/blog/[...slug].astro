@@ -1,0 +1,107 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import InlineNewsletter from '@/components/forms/InlineNewsletter.astro';
+import { Icon } from 'astro-icon/components';
+import { SITE } from '@/lib/site';
+import { articleSchema, breadcrumbSchema, faqPageSchema, personSchema } from '@/lib/schema';
+import { getPublishedBlog, readingTime } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const url = new URL(`/blog/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const allPosts = await getPublishedBlog();
+const related = allPosts.filter((p) => p.id !== entry.id && p.data.category === d.category).slice(0, 3);
+
+const formatted = d.publishedAt.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const schemas = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url,
+    publishedAt: d.publishedAt,
+    updatedAt: d.updatedAt,
+    author: d.author,
+    section: d.category,
+  }),
+  personSchema(),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Blog', url: `${SITE.url}/blog` },
+    { name: d.title, url },
+  ]),
+  ...(d.faq && d.faq.length > 0 ? [faqPageSchema(d.faq)] : []),
+];
+---
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  type="article"
+  publishedTime={d.publishedAt.toISOString()}
+  modifiedTime={d.updatedAt?.toISOString()}
+  author={d.author}
+  schemas={schemas}
+  keywords={d.tags}
+>
+  <article>
+    <header class="border-b border-brand-border">
+      <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <Breadcrumbs
+          items={[
+            { name: 'Home', url: '/' },
+            { name: 'Blog', url: '/blog' },
+            { name: d.title, url: `/blog/${entry.id}` },
+          ]}
+          class="mb-8"
+        />
+        <span class="inline-flex items-center gap-2 text-xs font-condensed font-semibold uppercase tracking-[0.25em] text-brand-orange">
+          <span class="block h-px w-6 bg-brand-orange"></span>
+          {d.category} · {formatted}
+        </span>
+        <h1 class="mt-5 font-heading uppercase text-brand-white text-4xl sm:text-5xl md:text-6xl leading-[1.02]">{d.title}</h1>
+        <p class="mt-5 text-lg sm:text-xl text-brand-mid leading-relaxed">{d.description}</p>
+        <div class="mt-6 flex items-center gap-3">
+          <img src="/images/maciej-portrait.jpg" alt="Maciej Nowicki" class="w-10 h-10 rounded-full object-cover border border-brand-border" loading="lazy" />
+          <div>
+            <p class="text-sm text-brand-white font-medium">{d.author}</p>
+            <p class="text-xs text-brand-mid font-condensed uppercase tracking-wider">Online Coach · Sheffield</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="py-12 sm:py-16">
+      <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 prose-mn">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+    <InlineNewsletter source={`inline-blog-${entry.id}`} />
+  </div>
+
+  {d.faq && d.faq.length > 0 && <FAQ items={d.faq} title="Questions on this topic" />}
+
+  <RelatedPosts posts={related} />
+
+  <CTA variant="multi" />
+</BaseLayout>

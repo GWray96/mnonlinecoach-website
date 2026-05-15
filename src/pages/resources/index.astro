@@ -1,0 +1,68 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import CTA from '@/components/shared/CTA.astro';
+import { getPublishedResources } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/lib/site';
+
+const resources = await getPublishedResources();
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Resources', url: `${SITE.url}/resources` },
+  ]),
+];
+const typeIcons: Record<string, string> = {
+  pdf: 'lucide:file-text',
+  cheatsheet: 'lucide:list-checks',
+  template: 'lucide:layout-template',
+  guide: 'lucide:book-open',
+  checklist: 'lucide:check-square',
+};
+---
+<BaseLayout
+  title="Free Resources — Guides, Templates & Cheat Sheets"
+  description="Ten free PDFs covering protein targets, fat loss grocery lists, plateau-breaking, sleep, eating out and more. No fluff, no spam."
+  schemas={schemas}
+>
+  <section class="border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Resources', url: '/resources' }]} class="mb-8" />
+      <SectionLabel>Free PDFs · No spam</SectionLabel>
+      <h1 class="mt-5 font-heading uppercase text-brand-white text-5xl sm:text-6xl md:text-7xl leading-[0.95]">
+        Take what's useful.<br /><span class="text-brand-orange">Print it. Use it.</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-brand-mid max-w-3xl leading-relaxed">
+        Ten free guides, checklists, trackers and cheat sheets — the same ones I use with paying clients. Drop your email, the PDF appears.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {resources.map((r) => (
+          <a
+            href={`/resources/${r.id}`}
+            class="bg-brand-card border border-brand-border rounded-lg p-6 hover:border-brand-orange hover:bg-brand-elevated transition-colors group flex flex-col gap-4"
+          >
+            <div class="flex items-center justify-between">
+              <Icon name={typeIcons[r.data.type] || 'lucide:file'} class="w-7 h-7 text-brand-orange" />
+              <span class="text-xs font-condensed uppercase tracking-widest text-brand-mid">{r.data.type}</span>
+            </div>
+            <h2 class="font-heading text-xl sm:text-2xl text-brand-white group-hover:text-brand-orange transition-colors">{r.data.title}</h2>
+            <p class="text-sm text-brand-mid leading-relaxed line-clamp-3">{r.data.description}</p>
+            <span class="mt-auto inline-flex items-center gap-1.5 text-xs font-condensed uppercase tracking-widest text-brand-white group-hover:text-brand-orange transition-colors">
+              Download free <Icon name="lucide:arrow-right" class="w-3.5 h-3.5" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA variant="community" />
+</BaseLayout>

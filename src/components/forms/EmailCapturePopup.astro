@@ -1,0 +1,193 @@
+---
+/**
+ * EmailCapturePopup — exit-intent (desktop) + scroll-dwell (mobile) email capture overlay.
+ *
+ * Desktop: triggers on mouse-out toward browser chrome (above viewport).
+ * Mobile: triggers at 75% scroll + 5s dwell on page.
+ * Dismissible. Sets 14-day cookie on close.
+ *
+ * Source-attributed to the page path. Page-type-aware copy via data attributes.
+ */
+import { Icon } from 'astro-icon/components';
+---
+<div
+  id="email-popup"
+  class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-200"
+  data-email-popup
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="popup-title"
+>
+  <div class="absolute inset-0 bg-brand-black/85 backdrop-blur-sm" data-popup-backdrop></div>
+  <div class="relative h-full w-full flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-brand-card border border-brand-orange rounded-lg max-w-md w-full p-6 sm:p-8 relative shadow-2xl">
+      <button
+        type="button"
+        data-popup-close
+        class="absolute top-3 right-3 text-brand-mid hover:text-brand-white transition-colors p-1"
+        aria-label="Close popup"
+      >
+        <Icon name="lucide:x" class="w-5 h-5" />
+      </button>
+
+      <p class="font-condensed text-xs uppercase tracking-[0.25em] text-brand-orange mb-3">
+        Before you go
+      </p>
+      <h2 id="popup-title" class="font-heading text-3xl sm:text-4xl text-brand-white leading-tight">
+        Take the no-BS weekly with you.
+      </h2>
+      <p class="mt-3 text-brand-mid leading-relaxed">
+        One email a week from Maciej. Real coaching, real client stories, zero hype. Free.
+      </p>
+
+      <form data-popup-form class="mt-5 space-y-3" novalidate>
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="Your email"
+          autocomplete="email"
+          class="w-full bg-brand-elevated border border-brand-border text-brand-white px-4 py-3 placeholder:text-brand-muted focus:outline-none focus:border-brand-orange transition-colors rounded"
+        />
+        <button
+          type="submit"
+          class="w-full bg-brand-orange text-brand-white font-condensed font-semibold uppercase tracking-widest px-6 py-3 border border-brand-orange hover:bg-brand-orange-dim transition-colors rounded"
+        >
+          Send it to me →
+        </button>
+        <p data-popup-status class="hidden text-sm font-condensed uppercase tracking-wider"></p>
+      </form>
+
+      <p class="mt-4 text-xs text-brand-mid text-center">
+        No spam. Unsubscribe any time. <button type="button" data-popup-close-text class="underline hover:text-brand-orange">No thanks</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const COOKIE = 'mn_popup_dismissed';
+    const SCROLL_TRIGGER = 0.75; // 75% mobile
+    const DWELL_MS = 5000;
+
+    function getCookie(name: string): string | null {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    function setCookie(name: string, value: string, days: number) {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    }
+
+    if (getCookie(COOKIE)) return;
+
+    const popup = document.getElementById('email-popup');
+    if (!popup) return;
+
+    let shown = false;
+    function show() {
+      if (shown) return;
+      shown = true;
+      popup!.classList.remove('hidden');
+      // double-RAF for the opacity transition
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        popup!.classList.remove('opacity-0');
+      }));
+      popup!.setAttribute('aria-hidden', 'false');
+    }
+    function hide(persist = true) {
+      popup!.classList.add('opacity-0');
+      popup!.setAttribute('aria-hidden', 'true');
+      setTimeout(() => popup!.classList.add('hidden'), 200);
+      if (persist) setCookie(COOKIE, '1', 14);
+    }
+
+    // Desktop: exit-intent (mouse leaves toward browser chrome)
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (!isTouch) {
+      const exitHandler = (e: MouseEvent) => {
+        if (e.clientY <= 0 && e.relatedTarget === null) {
+          show();
+          document.removeEventListener('mouseleave', exitHandler);
+        }
+      };
+      document.addEventListener('mouseleave', exitHandler);
+    }
+
+    // Mobile + fallback desktop: 75% scroll + 5s dwell
+    let pageLoadTime = Date.now();
+    function maybeShowMobile() {
+      if (shown) return;
+      const scrolled = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
+      if (scrolled > SCROLL_TRIGGER && Date.now() - pageLoadTime > DWELL_MS) {
+        show();
+        window.removeEventListener('scroll', maybeShowMobile);
+      }
+    }
+    window.addEventListener('scroll', maybeShowMobile, { passive: true });
+
+    // Close handlers
+    const backdrop = popup.querySelector<HTMLElement>('[data-popup-backdrop]');
+    const closeBtn = popup.querySelector<HTMLButtonElement>('[data-popup-close]');
+    const closeText = popup.querySelector<HTMLButtonElement>('[data-popup-close-text]');
+    backdrop?.addEventListener('click', () => hide());
+    closeBtn?.addEventListener('click', () => hide());
+    closeText?.addEventListener('click', () => hide());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && shown) hide();
+    });
+
+    // Form submit
+    const form = popup.querySelector<HTMLFormElement>('[data-popup-form]');
+    const status = popup.querySelector<HTMLElement>('[data-popup-status]');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const email = (fd.get('email') || '').toString().trim();
+      if (!email) return;
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.textContent = 'Sending…';
+        status.classList.remove('hidden', 'text-brand-orange', 'text-brand-success');
+        status.classList.add('text-brand-mid');
+      }
+      try {
+        const source = `popup-${(window.location.pathname || '/').replace(/^\/+|\/+$/g, '').replace(/\//g, '-') || 'home'}`;
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, source }),
+        });
+        const j = await res.json();
+        if (j.ok) {
+          if (status) {
+            status.textContent = "You're in. Check your inbox.";
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-success');
+          }
+          form.reset();
+          setTimeout(() => hide(true), 2200);
+          setCookie(COOKIE, '1', 90); // long dismiss after successful signup
+        } else {
+          if (status) {
+            status.textContent = j.error || 'Something went wrong.';
+            status.classList.remove('text-brand-mid');
+            status.classList.add('text-brand-orange');
+          }
+          if (btn) btn.disabled = false;
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'Network error. Try again.';
+          status.classList.remove('text-brand-mid');
+          status.classList.add('text-brand-orange');
+        }
+        if (btn) btn.disabled = false;
+      }
+    });
+  })();
+</script>

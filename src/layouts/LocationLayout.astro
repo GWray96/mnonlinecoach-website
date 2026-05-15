@@ -1,0 +1,123 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
+import LocationHero from '@/components/pseo/LocationHero.astro';
+import NearbyAreas from '@/components/pseo/NearbyAreas.astro';
+import FAQ from '@/components/shared/FAQ.astro';
+import CTA from '@/components/shared/CTA.astro';
+import AICard from '@/components/shared/AICard.astro';
+import { SITE } from '@/lib/site';
+import { breadcrumbSchema, faqPageSchema, localBusinessSchema, serviceSchema } from '@/lib/schema';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'locations'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const isOnlineCity = d.areaType === 'online-city';
+// Post-pivot: all location pages use /online-fitness-coach/[city] base.
+// Sheffield suburb pages are deleted; only online-city pages remain in the locations collection.
+const basePath = 'online-fitness-coach';
+const url = new URL(`/${basePath}/${entry.id}`, SITE.url).toString();
+const { Content } = await render(entry);
+
+const allLocs = await getCollection('locations', ({ data }) => !data.draft);
+const siblings = allLocs.filter((l) => l.id !== entry.id);
+const explicitNearby = d.nearbySlugs.length > 0 ? d.nearbySlugs : siblings.map((s) => s.id);
+const nearbyItems = explicitNearby
+  .map((slug) => {
+    const sib = allLocs.find((l) => l.id === slug);
+    if (!sib) return null;
+    return { title: sib.data.title, slug: sib.id, href: `/online-fitness-coach/${sib.id}` };
+  })
+  .filter((x): x is { title: string; slug: string; href: string } => x !== null);
+
+const schemas = [
+  localBusinessSchema({
+    url,
+    pageTitle: d.metaTitle || d.title,
+    areaServed: [d.city, 'United Kingdom'],
+  }),
+  serviceSchema({
+    name: `Online Fitness Coaching in ${d.city}`,
+    description: d.metaDescription,
+    url,
+    serviceType: 'Online Fitness Coaching',
+    price: '197',
+    priceCurrency: 'GBP',
+  }),
+  faqPageSchema(d.faq),
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Online Fitness Coach UK', url: `${SITE.url}/online-fitness-coach-uk` },
+    { name: d.title, url },
+  ]),
+];
+---
+<BaseLayout
+  title={d.metaTitle || d.title}
+  description={d.metaDescription}
+  schemas={schemas}
+  keywords={[d.title, `online fitness coach ${d.city.toLowerCase()}`, `online weight loss coach ${d.city.toLowerCase()}`, `fitness coach ${d.city.toLowerCase()}`]}
+>
+  <section>
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Online Fitness Coach UK', url: '/online-fitness-coach-uk' },
+          { name: d.title, url: `/${basePath}/${entry.id}` },
+        ]}
+        class="mb-2"
+      />
+    </div>
+  </section>
+
+  <LocationHero
+    title={d.title}
+    city={d.city}
+    serviceFocus={d.serviceFocus}
+    isOnline={isOnlineCity}
+    postcodes={d.postcodes}
+  />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
+      <AICard class="mb-10" />
+      <div class="prose-mn">
+        <p class="text-lg">{d.introBody}</p>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  {d.landmarks.length > 0 && (
+    <section class="py-12 bg-brand-dark border-y border-brand-border">
+      <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionLabel>Around {d.city}</SectionLabel>
+        <Heading as="h2" size="sm" class="mt-3 mb-6">Local to {d.title.replace(/^Online Fitness Coach in /, '').replace(/^Online Personal Trainer in /, '').replace(/^Personal Trainer in /, '')}</Heading>
+        <ul class="flex flex-wrap gap-3">
+          {d.landmarks.map((l) => (
+            <li class="inline-flex items-center gap-2 bg-brand-card border border-brand-border rounded-full px-4 py-2">
+              <Icon name="lucide:map-pin" class="w-3.5 h-3.5 text-brand-orange" />
+              <span class="text-sm text-brand-white">{l}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <NearbyAreas
+    items={nearbyItems}
+    title="Other cities I coach in"
+  />
+
+  <FAQ items={d.faq} title="Common questions" />
+
+  <CTA variant="multi" />
+</BaseLayout>
