@@ -44,11 +44,14 @@ export const SITE = {
     tiktok: 'https://www.tiktok.com/@mnonlinecoach',
   },
   tdee: {
+    // The TDEE calculator is a fully separate app on its own subdomain with its
+    // own lead capture. This site only links out to it.
     url: 'https://tdee.mnonlinecoach.com',
   },
-  ghl: {
-    webhookUrl: 'https://services.leadconnectorhq.com/hooks/cKCRO6TbecmrUL2ZT57Y/webhook-trigger/97b0a2f5-2c47-42f2-a762-8294cdce1e87',
-  },
+  // Backend (CRM / mailing list) is intentionally NOT wired up yet — this is a
+  // frontend build for Maciej to review. When approved, set GHL_WEBHOOK_URL (or
+  // any other provider) as a Vercel env var and the form endpoints pick it up.
+  // No webhook URL is committed to the repo.
   defaultOgImage: '/images/og/default.jpg',
   // Public-facing positioning for AI Overview citation + structured fact blocks
   positioning: {

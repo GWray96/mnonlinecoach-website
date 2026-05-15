@@ -1,6 +1,16 @@
-import { SITE } from './site';
+/**
+ * Lead capture wrapper.
+ *
+ * Backend (CRM / mailing list) is NOT wired up yet — this is a frontend build
+ * for review. There is no webhook URL committed to the repo.
+ *
+ * When the backend is approved, set the `GHL_WEBHOOK_URL` env var in Vercel
+ * (or swap this for any other provider). Until then, every form submission
+ * resolves as a "demo" success: the visitor sees the form's success state,
+ * but nothing leaves the site and no data is sent anywhere.
+ */
 
-export interface GhlLeadPayload {
+export interface LeadPayload {
   name?: string;
   firstName?: string;
   lastName?: string;
@@ -13,12 +23,22 @@ export interface GhlLeadPayload {
   customFields?: Record<string, string | number | boolean | undefined>;
 }
 
-const WEBHOOK_URL = (() => {
-  if (typeof process !== 'undefined' && process.env?.GHL_WEBHOOK_URL) return process.env.GHL_WEBHOOK_URL;
-  return SITE.ghl.webhookUrl;
-})();
+function getWebhookUrl(): string | undefined {
+  if (typeof process !== 'undefined' && process.env?.GHL_WEBHOOK_URL) {
+    return process.env.GHL_WEBHOOK_URL;
+  }
+  return undefined;
+}
 
-export async function postLeadToGhl(payload: GhlLeadPayload) {
+export async function postLeadToGhl(payload: LeadPayload): Promise<{ ok: boolean; demo?: boolean; error?: string }> {
+  const webhookUrl = getWebhookUrl();
+
+  // No backend wired — short-circuit as a demo success so the frontend
+  // success state still works for review. Nothing is sent anywhere.
+  if (!webhookUrl) {
+    return { ok: true, demo: true };
+  }
+
   const firstName = payload.firstName ?? payload.name?.split(' ')[0];
   const lastName = payload.lastName ?? (payload.name?.split(' ').slice(1).join(' ') || undefined);
 
@@ -36,14 +56,14 @@ export async function postLeadToGhl(payload: GhlLeadPayload) {
   };
 
   try {
-    const res = await fetch(WEBHOOK_URL, {
+    const res = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      return { ok: false, error: `GHL responded ${res.status}: ${text.slice(0, 200)}` };
+      return { ok: false, error: `Lead provider responded ${res.status}: ${text.slice(0, 200)}` };
     }
     return { ok: true };
   } catch (err) {
